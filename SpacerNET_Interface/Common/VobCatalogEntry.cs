@@ -15,12 +15,12 @@ namespace SpacerUnion.Common
         private bool statColl;
         private bool isStaticVob;
 
-        public string GroupName { get { return groupName; } set { groupName = value; } }
-        public string Visual { get { return visual; } set { visual = value; } }
-        public int Index { get { return index; } set { index = value; } }
-        public bool DynColl { get { return dynColl; } set { dynColl = value; } }
-        public bool StatColl { get { return statColl; } set { statColl = value; } }
-        public bool IsStaticVob { get { return isStaticVob; } set { isStaticVob = value; } }
+        public string GroupName { get => groupName; set => groupName = value; }
+        public string Visual { get => visual; set => visual = value; }
+        public int Index { get => index; set => index = value; }
+        public bool DynColl { get => dynColl; set => dynColl = value; }
+        public bool StatColl { get => statColl; set => statColl = value; }
+        public bool IsStaticVob { get => isStaticVob; set => isStaticVob = value; }
     }
 
     public class VobCatalogManager

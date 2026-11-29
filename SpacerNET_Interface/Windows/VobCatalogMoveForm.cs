@@ -22,9 +22,9 @@ namespace SpacerUnion.Windows
             operationType = String.Empty;
         }
 
-        public string OperationType { get { return operationType; } set { operationType = value; } }
-        public string Visual { get { return visual; } set { visual = value; } }
-        public string OldGroup { get { return oldGroup; } set { oldGroup = value; } }
+        public string OperationType { get => operationType; set => operationType = value; }
+        public string Visual { get => visual; set => visual = value; }
+        public string OldGroup { get => oldGroup; set => oldGroup = value; }
 
         private void VobCatalogMoveForm_FormClosing(object sender, FormClosingEventArgs e)
         {
