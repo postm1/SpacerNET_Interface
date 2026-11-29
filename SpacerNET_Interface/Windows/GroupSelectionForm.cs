@@ -33,6 +33,7 @@ namespace SpacerUnion
             ClientSize = new Size(520, 600);
             MinimumSize = new Size(500, 520);
             AutoScroll = true;
+            DoubleBuffered = true;
 
             var layout = new TableLayoutPanel {
                 Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(12),
@@ -171,6 +172,13 @@ namespace SpacerUnion
             } finally {updating=false;}
         }
 
+        // Reassigning Text (even to the same value) dirties AutoSize labels and forces a layout
+        // pass; this window refreshes on a 200 ms timer, so only touch labels that really changed.
+        private static void SetText(Control label, string value)
+        {
+            if(label.Text!=value)label.Text=value;
+        }
+
         private void SetDisplayedMode(int value)
         {
             bool rotation=value==1;
@@ -184,11 +192,12 @@ namespace SpacerUnion
                 displayedMode=value;
             }
             string[] axes={"X","Y","Z"};
-            for(int i=0;i<3;++i)axisLabels[i].Text="\u0394"+axes[i]+(rotation?" (\u00b0)":"");
-            apply.Text=Localizator.Get(rotation?"MULTI_ROTATE":"MULTI_MOVE");
-            pivotHelp.Text=Localizator.Get(rotation?"MULTI_PIVOT_HELP":"MULTI_TRANSLATION_HELP");
-            keyboardHelp.Text=Localizator.Get(rotation?"MULTI_ROTATION_KEYS":"MULTI_TRANSLATION_KEYS");
-            if(rotation)keyboardHelp.Text+=Environment.NewLine+Localizator.Get("MULTI_SPEED_KEYS");
+            for(int i=0;i<3;++i)SetText(axisLabels[i],"\u0394"+axes[i]+(rotation?" (\u00b0)":""));
+            SetText(apply,Localizator.Get(rotation?"MULTI_ROTATE":"MULTI_MOVE"));
+            SetText(pivotHelp,Localizator.Get(rotation?"MULTI_PIVOT_HELP":"MULTI_TRANSLATION_HELP"));
+            string keys=Localizator.Get(rotation?"MULTI_ROTATION_KEYS":"MULTI_TRANSLATION_KEYS");
+            if(rotation)keys+=Environment.NewLine+Localizator.Get("MULTI_SPEED_KEYS");
+            SetText(keyboardHelp,keys);
         }
 
         private void ShowResult(int value)
@@ -206,14 +215,17 @@ namespace SpacerUnion
             try {
                 Imports.Stack_PushString("multiSelectionFilter");
                 int selectedFilter=Imports.Extern_GetSetting();
-                filter.SelectedIndex=selectedFilter>=0&&selectedFilter<filter.Items.Count?selectedFilter:0;
+                int newFilter=selectedFilter>=0&&selectedFilter<filter.Items.Count?selectedFilter:0;
+                if(filter.SelectedIndex!=newFilter)filter.SelectedIndex=newFilter;
                 Imports.Stack_PushString("multiSelectionTransformMode");
                 int selectedMode=Imports.Extern_GetSetting()==1?1:0;
-                mode.SelectedIndex=selectedMode;SetDisplayedMode(selectedMode);
+                if(mode.SelectedIndex!=selectedMode)mode.SelectedIndex=selectedMode;
+                SetDisplayedMode(selectedMode);
                 Imports.Stack_PushString("multiSelectionThroughWalls");
-                through.Checked=Imports.Extern_GetSetting()!=0;
+                bool throughState=Imports.Extern_GetSetting()!=0;
+                if(through.Checked!=throughState)through.Checked=throughState;
                 int count=Imports.Extern_GetMultiSelectionCount();
-                selectedCount.Text=Localizator.Get("MULTI_SELECTED")+": "+count;
+                SetText(selectedCount,Localizator.Get("MULTI_SELECTED")+": "+count);
                 bool editing=Imports.Extern_IsGameModActive()==0;
                 apply.Enabled=editing&&count>0;
                 undo.Enabled=editing&&Imports.Extern_CanUndoSelectionMove()!=0;
