@@ -259,6 +259,13 @@ namespace SpacerUnion
                 mode.SelectedIndex=storedMode; // guard in the handler keeps this from re-pushing
                 SetDisplayedMode(storedMode);
             }
+            // Through-walls persists in the ini too, and the selection code reads it from
+            // startup, so the checkbox must reflect the stored value once. It is only ever
+            // changed here (pushed straight to the backend), so it needs no per-tick readback.
+            Imports.Stack_PushString("multiSelectionThroughWalls");
+            bool storedThrough=Imports.Extern_GetSetting()!=0;
+            if(through.Checked!=storedThrough)
+                through.Checked=storedThrough; // updating guard keeps the handler from re-pushing
         }
     }
 }
