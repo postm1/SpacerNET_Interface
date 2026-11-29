@@ -1056,19 +1056,116 @@ namespace SpacerUnion
 
         }
 
+        // Batch mode: the engine wraps mass deletions in toggleUIElement(FALSE/TRUE). While the
+        // batch is open, OnVobRemove only accumulates addresses; the tree/dictionary/lists are
+        // updated once in EndVobRemovalBatch. Mass removal was O(all vobs * per-vob tree refresh).
+        static int vobRemovalBatchDepth = 0;
+        static readonly HashSet<uint> pendingVobRemoves = new HashSet<uint>();
+
+        public static void BeginVobRemovalBatch()
+        {
+            vobRemovalBatchDepth++;
+        }
+
+        public static void EndVobRemovalBatch()
+        {
+            if (vobRemovalBatchDepth > 0)
+            {
+                vobRemovalBatchDepth--;
+            }
+
+            if (vobRemovalBatchDepth > 0 || pendingVobRemoves.Count == 0)
+            {
+                return;
+            }
+
+            var globalTree = SpacerNET.objTreeWin.globalTree;
+            var removedCount = 0;
+
+            Helper.BeginUpdateFast(globalTree);
+            Helper.BeginUpdateFast(SpacerNET.objTreeWin.quickTree);
+            try
+            {
+                // One scan for the whole batch, matching the per-vob search by entry address
+                // (the dictionary key may differ from the entry's live vob address).
+                var doomed = globalEntries
+                        .Where(pair => pendingVobRemoves.Contains(pair.Value.zCVob) && !pair.Value.toDelete)
+                        .Select(pair => pair.Value)
+                        .ToList();
+
+                foreach (var entry in doomed)
+                {
+                    if (!entry.toDelete)
+                    {
+                        RemoveChildNodesRecursive(entry);
+                        removedCount++;
+                    }
+                }
+
+                // One dictionary pass for the whole batch (was one per removed vob).
+                globalEntries = globalEntries
+                        .Where(pair => !pair.Value.toDelete)
+                        .ToDictionary(pair => pair.Key, pair => pair.Value);
+            }
+            finally
+            {
+                Helper.EndUpdateFast(SpacerNET.objTreeWin.quickTree);
+                Helper.EndUpdateFast(globalTree);
+            }
+
+            // Search results: one reverse pass instead of Contains+RemoveAt per vob.
+            var searchList = SpacerNET.objectsWin.listBoxSearchResult;
+            searchList.BeginUpdate();
+            try
+            {
+                for (int i = ObjectsWin.searchResultVobsAddr.Count - 1; i >= 0; i--)
+                {
+                    if (pendingVobRemoves.Contains(ObjectsWin.searchResultVobsAddr[i]))
+                    {
+                        ObjectsWin.searchResultVobsAddr.RemoveAt(i);
+                        searchList.Items.RemoveAt(i);
+                    }
+                }
+            }
+            finally
+            {
+                searchList.EndUpdate();
+            }
+
+            SpacerNET.vobList.OnVobDeleteBatch(pendingVobRemoves);
+            SpacerNET.errorForm.OnRemoveVobBatch(pendingVobRemoves);
+            pendingVobRemoves.Clear();
+
+            ObjectsWindow.CleanProps();
+
+            Utils.AddInfoUserAction("[-]: " + Localizator.Get("WIN_INFO_SHOW_ACTION_VOB_REMOVED")
+                + " x" + removedCount, Theme.IsDark ? Color.FromArgb(255, 255, 255, 0) : Color.DarkRed);
+            ConsoleEx.WriteLineGreen("OnVobRemove batch: removed " + removedCount + ", all vobs count: " + globalEntries.Count);
+
+            if (globalTree.SelectedNode != null)
+            {
+                SpacerNET.objTreeWin.globalTree_AfterSelect(null, null);
+            }
+        }
+
         [DllExport]
         public static void OnVobRemove(uint vob)
         {
-            TreeNodeCollection nodes = SpacerNET.objTreeWin.globalTree.Nodes;
-
-           // ConsoleEx.WriteLineGreen("OnVobRemove: " + Utils.ToHex(vob));
-            //ConsoleEx.WriteLineGreen("All vobs count: " + globalEntries.Count);
-
             if (vob == 0)
             {
                 return;
             }
 
+            if (vobRemovalBatchDepth > 0)
+            {
+                pendingVobRemoves.Add(vob);
+                return;
+            }
+
+            TreeNodeCollection nodes = SpacerNET.objTreeWin.globalTree.Nodes;
+
+           // ConsoleEx.WriteLineGreen("OnVobRemove: " + Utils.ToHex(vob));
+            //ConsoleEx.WriteLineGreen("All vobs count: " + globalEntries.Count);
 
             List<TreeEntry> entries = globalEntries
                     .Where(pair => pair.Value.zCVob == vob)
@@ -1111,7 +1208,7 @@ namespace SpacerUnion
                     Helper.EndUpdateFast(SpacerNET.objTreeWin.globalTree);
                 }
             }
-            
+
             // if we have this vob in search result, remove it from list / interface
             if (ObjectsWin.searchResultVobsAddr.Contains(vob))
             {
@@ -1130,9 +1227,6 @@ namespace SpacerUnion
             SpacerNET.vobList.OnVobDelete(vob);
             ObjectsWindow.CleanProps();
 
-
-            
-
             ConsoleEx.WriteLineGreen("OnVobRemove: All vobs count: " + globalEntries.Count);
             countNodeView = 0;
             //CalcNodesCount(SpacerNET.objTreeWin.globalTree.Nodes);
@@ -1145,7 +1239,6 @@ namespace SpacerUnion
             {
                 SpacerNET.objTreeWin.globalTree_AfterSelect(null, null);
             }
-
         }
 
        

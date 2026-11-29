@@ -131,6 +131,24 @@ namespace SpacerUnion.Windows
             UpdateListFilter(comboBoxErrFilter.SelectedIndex);
         }
 
+        // Batch version: RemoveAll + one index refresh + one list filter update.
+        public void OnRemoveVobBatch(HashSet<uint> addrs)
+        {
+            if (addrs.Count == 0) return;
+
+            if (entriesList.RemoveAll(entry => addrs.Contains(entry.objectAddr)) == 0)
+            {
+                return;
+            }
+
+            for (int i = 0; i < entriesList.Count; i++)
+            {
+                entriesList[i].id = i;
+            }
+
+            UpdateListFilter(comboBoxErrFilter.SelectedIndex);
+        }
+
         public void SelectEntry(int row)
         {
 

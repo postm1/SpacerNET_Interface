@@ -100,6 +100,17 @@ namespace SpacerUnion.Common
                     {
                         obj = SpacerNET.objTreeWin.globalTree;
 
+                        // Mass vob removal (delete key, search-and-destroy, error cleanup) runs
+                        // inside this suspension: batch OnVobRemove into one tree refresh.
+                        if (toggle)
+                        {
+                            ObjTree.EndVobRemovalBatch();
+                        }
+                        else
+                        {
+                            ObjTree.BeginVobRemovalBatch();
+                        }
+
                     }; break;
 
 
@@ -167,6 +178,23 @@ namespace SpacerUnion.Common
                     }
                 }
             }
+        }
+
+
+        // The engine (DEL in group mode) asks the managed UI to confirm mass vob removal.
+        // Count arrives on the Interchange stack; returns 1 to delete, 0 to keep the selection.
+        [DllExport]
+        public static int Export_ConfirmGroupDelete()
+        {
+            // The engine bridge "peek" functions read and remove the value in one call,
+            // so no separate pop here (an extra Stack_Pop hits "Stack num already 0").
+            int count = Imports.Stack_PeekInt();
+
+            string message = string.Format(Localizator.Get("MULTI_DELETE_CONFIRM"), count);
+
+            DialogResult dialogResult = MessageBox.Show(message, Localizator.Get("WIN_MSG_CONFIRM"), MessageBoxButtons.YesNo);
+
+            return dialogResult == DialogResult.Yes ? 1 : 0;
         }
 
 

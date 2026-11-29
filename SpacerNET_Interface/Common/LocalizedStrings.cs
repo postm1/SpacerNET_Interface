@@ -44,6 +44,7 @@ namespace SpacerUnion.Common
             AddNewWord("MULTI_COMPOUND_BLOCKED", new List<string> { "Перемещение объектов с потомками заблокировано в настройках.", "Moving objects with children is blocked in settings.", "Verschieben von Objekten mit Unterobjekten ist in den Einstellungen deaktiviert.", "Przesuwanie obiektów z dziećmi jest zablokowane w ustawieniach.", "Přesun objektů s podřazenými objekty je v nastavení blokován."});
             AddNewWord("MULTI_INVALID_OFFSET", new List<string> { "Введите смещение от -1000000 до 1000000.", "Enter a finite offset between -1000000 and 1000000.", "Bitte gültige Verschiebung zwischen -1000000 und 1000000 eingeben.", "Podaj przesunięcie od -1000000 do 1000000.", "Zadejte konečný posun mezi -1000000 a 1000000."});
             AddNewWord("MULTI_MOVE_INVALID", new List<string> { "Мир или иерархия изменились. Выделите объекты заново.", "The world or hierarchy changed. Select the objects again.", "Welt oder Hierarchie haben sich geändert. Bitte Objekte erneut auswählen.", "Świat lub hierarchia uległy zmianie. Zaznacz obiekty ponownie.", "Svět nebo hierarchie se změnily. Vyberte objekty znovu."});
+            AddNewWord("MULTI_DELETE_CONFIRM", new List<string> { "Удалить выделенные объекты: {0}?", "Delete the selected vobs: {0}?", "Ausgewählte VOBs löschen: {0}?", "Usunąć wybrane voby: {0}?", "Odstranit vybrané voby: {0}?"});
 
 
 

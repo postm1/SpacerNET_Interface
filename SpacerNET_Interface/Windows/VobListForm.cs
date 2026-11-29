@@ -126,6 +126,29 @@ namespace SpacerUnion
 
         }
 
+        // Batch version: one reverse pass over the parallel lists (vobList <-> listBoxVobs).
+        public void OnVobDeleteBatch(HashSet<uint> addrs)
+        {
+            if (addrs.Count == 0) return;
+
+            listBoxVobs.BeginUpdate();
+            try
+            {
+                for (int i = vobList.Count - 1; i >= 0; i--)
+                {
+                    if (addrs.Contains(vobList[i]))
+                    {
+                        vobList.RemoveAt(i);
+                        listBoxVobs.Items.RemoveAt(i);
+                    }
+                }
+            }
+            finally
+            {
+                listBoxVobs.EndUpdate();
+            }
+        }
+
         private void VobListForm_FormClosing(object sender, FormClosingEventArgs e)
         {
             this.Hide();
