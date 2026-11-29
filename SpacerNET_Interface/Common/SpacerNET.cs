@@ -20,7 +20,7 @@ namespace SpacerUnion
     public static class SpacerNET
     {
 
-        // Окна приложения
+        // windows of the application
         public static MainForm form;
         public static VobListForm vobList;
         public static ObjectsWindow propWin;
@@ -31,10 +31,8 @@ namespace SpacerUnion
         public static SoundWin soundWin;
         public static CompileWorldWin compWorldWin;
         public static LoadingForm loadForm;
-        public static SettingsCamera settingsCam;
-        public static SettingsVobs settingsControl;
+        public static SettingsMain settingsMain;
         public static CameraCoords camCoordsWin;
-        public static MiscSettingsWin miscSetWin;
         public static KeysForm keysWin;
         public static PFXEditorWin pfxWin;
         public static GrassWin grassWin;
@@ -43,10 +41,10 @@ namespace SpacerUnion
         public static SearchErrorsForm errorForm;
         public static VobCatalogForm vobCatForm;
         public static UVReporterForm uvForm;
-        // Список скрытых окон
+        // the windows that are currently hidden
         static List<Form> windowsToHideList = null;
 
-        // Список всех окон
+        // every window of the interface
         public static List<Form> windowsList = null;
 
         public static bool isInit = false;
@@ -59,7 +57,7 @@ namespace SpacerUnion
             Application.EnableVisualStyles();
         }
 
-        // Главная функция запуска, вызывается из Union
+        // the main entry point, called by Union
         [DllExport]
         public static void UnionInitialize()
         {
@@ -91,12 +89,10 @@ namespace SpacerUnion
             objectsWin = new ObjectsWin();
             soundWin = new SoundWin();
             comLightWin = new CompileLightWin();
-            settingsCam = new SettingsCamera();
-            settingsControl = new SettingsVobs();
+            settingsMain = new SettingsMain();
             compWorldWin = new CompileWorldWin();
             loadForm = new LoadingForm();
             camCoordsWin = new CameraCoords();
-            miscSetWin = new MiscSettingsWin();
             keysWin = new KeysForm();
             pfxWin = new PFXEditorWin();
             grassWin = new GrassWin();
@@ -114,11 +110,9 @@ namespace SpacerUnion
             windowsList.Add(vobList);
             windowsList.Add(compWorldWin);
             windowsList.Add(comLightWin);
-            windowsList.Add(settingsCam);
+            windowsList.Add(settingsMain);
             windowsList.Add(loadForm);
-            windowsList.Add(settingsControl);
             windowsList.Add(camCoordsWin);
-            windowsList.Add(miscSetWin);
             windowsList.Add(keysWin);
             windowsList.Add(pfxWin);
             windowsList.Add(grassWin);
@@ -129,7 +123,7 @@ namespace SpacerUnion
             windowsList.Add(uvForm);
 
             
-            // каждому окну из списка задаем владельца: главную форму
+            // every window of the list gets an owner: the main form
             windowsList.ForEach(x => x.Owner = form);
 
             form.menuStripTopMain.Enabled = false;
@@ -208,7 +202,7 @@ namespace SpacerUnion
             form.UpdateIconsSize(iconsScale, false);
         }
 
-        // Функция вызывается, когда загрузился движок игры (Game_Init), вызывается из Union
+        // called once the game engine has loaded (Game_Init), called from Union
         [DllExport]
         public static void Form_EnableInterface()
         {
@@ -426,7 +420,7 @@ namespace SpacerUnion
         
 
 
-        // загружает настройки в интерфейс 
+        // puts the settings into the interface 
         public static void LoadSettingsToInterface()
         {
             //ConsoleEx.WriteLineRed("LoadSettingsToInterface");
@@ -512,7 +506,7 @@ namespace SpacerUnion
             macrosWin.macros.SetupInterface();
             keysWin.LoadKeys();
 
-            miscSetWin.LoadSettings();
+            settingsMain.LoadSettings();
 
             grassWin.UpdateLang();
             grassWin.LoadSettings();
