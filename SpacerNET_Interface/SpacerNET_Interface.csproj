@@ -232,7 +232,9 @@
     <Compile Include="Windows\InfoWin.Designer.cs">
       <DependentUpon>InfoWin.cs</DependentUpon>
     </Compile>
-    <Compile Include="Windows\GroupSelectionForm.cs" />
+    <Compile Include="Windows\GroupSelectionForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Windows\MainForm.cs">
       <SubType>Form</SubType>
     </Compile>
