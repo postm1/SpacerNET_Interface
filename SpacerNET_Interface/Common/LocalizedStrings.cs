@@ -1008,7 +1008,7 @@ namespace SpacerUnion.Common
             AddNewWord("MISC_SETTINGS_NO_WORK_CHECK", new List<string> { "Не проверять путь загружаемого ZEN (игнорировать папку _WORK)", "Don't check path while loading ZEN (ignore _WORK folder)", "Beim Laden von ZEN den Pfad nicht prüfen (Ordner _WORK ignorieren)", "Nie sprawdzaj ścieżki ładowanego ZEN (ignoruj folder _WORK)", "Nekontrolovat cestu načítaného ZEN (ignorovat složku _WORK)" });
             
 
-            AddNewWord("checkBoxDarkMode", new List<string> { "Тёмная тема", "Dark mode", "Dunkles Design", "Tryb ciemny", "Tmavý režim" });
+            AddNewWord("checkBoxDarkMode", new List<string> { "Тёмная тема (*требуется перезагрузка)", "Dark mode (*requires a restart", "Dunkles Design (*Erfordert einen Neustart)", "Tryb ciemny (*Wymaga restartu programu)", "Tmavý režim (*Vyžaduje restart programu)" });
             AddNewWord("STATUS_WORLD", new List<string> { "Мир:", "World:", "Welt:", "Świat:", "Svět:" });
             AddNewWord("STATUS_TRIS", new List<string> { "Полигоны:", "Tris:", "Tris:", "Tris:", "Tris:" });
             AddNewWord("STATUS_RAM", new List<string> { "RAM:", "RAM:", "RAM:", "RAM:", "RAM:" });
