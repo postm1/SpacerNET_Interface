@@ -287,10 +287,11 @@ namespace SpacerUnion
         {
             bool allAreNumbers = true;
 
+            double parsed;
             foreach (string str in stringArray)
             {
                 // Попытка преобразовать строку в число
-                if (!double.TryParse(str, out _))
+                if (!double.TryParse(str, out parsed))
                 {
                     allAreNumbers = false;
                     break; // Выход из цикла, если найдено нечисловое значение

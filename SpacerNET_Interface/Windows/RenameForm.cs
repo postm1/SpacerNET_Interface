@@ -41,7 +41,8 @@ namespace SpacerUnion.Windows
             var textStartNumber = textBoxRenamesStarNumber.Text.Trim();
             int numberStart = 0;
 
-            if (int.TryParse(textStartNumber, out int value))
+            int value;
+            if (int.TryParse(textStartNumber, out value))
             {
                 numberStart = value;
             }

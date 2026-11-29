@@ -1245,11 +1245,12 @@ namespace SpacerUnion
 
                         if (textTry.Trim().Length > 0)
                         {
+                            float number;
                             bool isFloat = float.TryParse(
                             textTry,
                             NumberStyles.Float | NumberStyles.AllowThousands,
                             CultureInfo.InvariantCulture, // Разрешает точку как разделитель
-                            out float number
+                            out number
                         );
 
                             if (!isFloat)
@@ -1273,7 +1274,8 @@ namespace SpacerUnion
                         if (prop.Name == "decalAlphaWeight")
                         {
 
-                            if (int.TryParse(textTry, out int number))
+                            int number;
+                            if (int.TryParse(textTry, out number))
                             {
                                 if (number < 0 || number > 255)
                                 {

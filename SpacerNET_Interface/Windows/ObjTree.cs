@@ -341,7 +341,8 @@ namespace SpacerUnion
 
             //ConsoleEx.WriteLineYellow("CreateAndGetFolder: " + className);
 
-            if (_folderCache.TryGetValue(className, out TreeNode existingNode))
+            TreeNode existingNode;
+            if (_folderCache.TryGetValue(className, out existingNode))
             {
                 //ConsoleEx.WriteLineYellow("\tCache: " + className);
                 
@@ -359,7 +360,7 @@ namespace SpacerUnion
 
             for (int i = 0; i < nodes.Count; i++)
             {
-                if (nodes[i].Text == className && nodes[i].Tag is Constants.TAG_FOLDER)
+                if (nodes[i].Text == className && nodes[i].Tag != null && nodes[i].Tag.ToString() == Constants.TAG_FOLDER)
                 {
                     //ConsoleEx.WriteLineYellow("\tList: " + className);
                     _folderCache[className] = nodes[i];

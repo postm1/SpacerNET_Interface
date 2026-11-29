@@ -770,7 +770,8 @@ namespace SpacerUnion
             //Path.GetFileName(currentWorldName.Replace(".zen", "").Replace(".ZEN", ""));
 
 
-            if (!Utils.IsValidFileName(zenName, out string err))
+            string err;
+            if (!Utils.IsValidFileName(zenName, out err))
             {
                 Imports.Stack_PushString(Localizator.Get("WIN_MESSAGE_ERROR_2"));
                 Imports.Extern_PrintRed();
@@ -1855,7 +1856,8 @@ namespace SpacerUnion
             //Path.GetFileName(currentWorldName.Replace(".zen", "").Replace(".ZEN", ""));
 
 
-            if (!Utils.IsValidFileName(zenName, out string err))
+            string err;
+            if (!Utils.IsValidFileName(zenName, out err))
             {
                 Imports.Stack_PushString(Localizator.Get("WIN_MESSAGE_ERROR_2"));
                 Imports.Extern_PrintRed();
@@ -1954,7 +1956,8 @@ namespace SpacerUnion
             //ConsoleEx.WriteLineRed(zenName);
             zenName = zenName.Replace(".ZEN", ".MSH");
 
-            if (!Utils.IsValidFileName(zenName, out string err))
+            string err;
+            if (!Utils.IsValidFileName(zenName, out err))
             {
                 Imports.Stack_PushString(Localizator.Get("WIN_MESSAGE_ERROR_2"));
                 Imports.Extern_PrintRed();

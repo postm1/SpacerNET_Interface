@@ -95,9 +95,9 @@ namespace SpacerUnion.Common
             id = 0;
         }
 
-        public uint ObjectAddr { get => objectAddr; set => objectAddr = value; }
-        public ErrorReportType ErrorType { get => errorType; set => errorType = value; }
-        public ErrorReportProblemType ProblemType { get => problemType; set => problemType = value; }
+        public uint ObjectAddr { get { return objectAddr; } set { objectAddr = value; } }
+        public ErrorReportType ErrorType { get { return errorType; } set { errorType = value; } }
+        public ErrorReportProblemType ProblemType { get { return problemType; } set { problemType = value; } }
 
 
         public string GetReportTypeText()
