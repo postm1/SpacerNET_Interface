@@ -206,7 +206,18 @@ namespace SpacerUnion.Windows
                 BringToFront();
 
                 RelayoutPage();
-                ScrollToCategory(category);
+
+                // The page keeps its scroll while hidden, so a plain open would land where the
+                // previous session left it. Opened without a category we start at the top again;
+                // opened with a category we jump to it like before.
+                if (string.IsNullOrEmpty(category))
+                {
+                    SetScroll(0);
+                }
+                else
+                {
+                    ScrollToCategory(category);
+                }
             }
             finally
             {
@@ -1210,8 +1221,9 @@ namespace SpacerUnion.Windows
                     }
                 }
 
-                AppendAllLanguages(text, CategoryTitleKey(setting.Category), langs);
-                AppendAllLanguages(text, SectionTitleKey(setting), langs);
+                // Only the option itself: its own caption, its radio values and its internal keys.
+                // Section and category titles stay out of the search, so that a word from a group
+                // header does not light up the whole group.
 
                 text.Append(setting.Key);
                 text.Append('|');

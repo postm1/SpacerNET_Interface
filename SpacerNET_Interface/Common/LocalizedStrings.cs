@@ -237,7 +237,7 @@ namespace SpacerUnion.Common
             AddNewWord("radioButtonWPTurnOn", new List<string> { "На камеру", "At the camera", "Bei der Kamera", "Do kamery", "Do kamery" });
             AddNewWord("radioButtonWPTurnOnRandom", new List<string> { "Случайно", "Random", "Zufällig", "Losowo", "Náhodně" });
             AddNewWord("WIN_CONTROLCAM_TEXT", new List<string> { "Настройки камеры", "Camera settings", "Kameraeinstellungen", "Ustawienia kamery", "Nastavení kamery" });
-            AddNewWord("MENU_TOP_SETTINGS_MAIN", new List<string> { "Главное", "Main", "Allgemein", "Menu", "Hlavní" });
+            AddNewWord("MENU_TOP_SETTINGS_MAIN", new List<string> { "Меню настроек", "Settings menu", "Einstellungenmenü", "Menu ustawień", "Nabídka nastavení" });
             AddNewWord("WIN_SETTINGS_MAIN", new List<string> { "Настройки", "Settings", "Einstellungen", "Ustawienia", "Nastavení" });
             AddNewWord("SETTINGS_ALL", new List<string> { "Все настройки", "All settings", "Alle Einstellungen", "Wszystkie ustawienia", "Všechna nastavení" });
             AddNewWord("SETTINGS_SEARCH_HINT", new List<string> { "Поиск по настройкам...", "Search settings...", "Einstellungen suchen...", "Szukaj ustawień...", "Hledat nastavení..." });

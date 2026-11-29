@@ -283,11 +283,6 @@ namespace SpacerUnion
             aboutToolStripMenuItem.Text = Localizator.Get("MENU_TOP_ABOUT");
 
 
-            cameraToolStripMenuItem.Text = Localizator.Get("MENU_TOP_CAM");
-            controlsToolStripMenuItem.Text = Localizator.Get("MENU_TOP_CONTROLS_VOBS");
-            miscToolStripMenuItem.Text = Localizator.Get("MENU_TOP_MISC");
-
-
             showToolStripMenuItem.Text = Localizator.Get("MENU_TOP_VIEW_SHOW");
 
             WinPosMenu.Text = Localizator.Get("MENU_TOP_WIN_POS");
@@ -887,13 +882,6 @@ namespace SpacerUnion
         }
 
 
-        private void камераToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            SpacerNET.settingsMain.ShowSettings(SpacerUnion.Windows.SettingsMain.CategoryCamera);
-        }
-
-
-
         private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
         {
             CloseApp();
@@ -1320,11 +1308,6 @@ namespace SpacerUnion
             
         }
 
-        private void управлениеToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            SpacerNET.settingsMain.ShowSettings(SpacerUnion.Windows.SettingsMain.CategoryVobs);
-        }
-
         private void toolStripButtonInvisible_Click(object sender, EventArgs e)
         {
             ToolStripButton item = sender as ToolStripButton;
@@ -1434,11 +1417,6 @@ namespace SpacerUnion
         private void enterCoordsToolStipMenuItem_Click(object sender, EventArgs e)
         {
             SpacerNET.camCoordsWin.Show();
-        }
-
-        private void mistSetttingsToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            SpacerNET.settingsMain.ShowSettings(SpacerUnion.Windows.SettingsMain.CategoryMisc);
         }
 
         // Settings -> Main: the whole settings page.

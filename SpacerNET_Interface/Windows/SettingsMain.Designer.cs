@@ -31,9 +31,9 @@
             this.panelContent = new SpacerUnion.Common.Extended.DBufPanel();
             this.panelSearchHost = new System.Windows.Forms.Panel();
             this.tableSearchRow = new System.Windows.Forms.TableLayoutPanel();
-            this.panelSearchButtons = new System.Windows.Forms.FlowLayoutPanel();
             this.panelSearch = new System.Windows.Forms.Panel();
             this.textBoxSearch = new System.Windows.Forms.TextBox();
+            this.panelSearchButtons = new System.Windows.Forms.FlowLayoutPanel();
             this.buttonSearchPrev = new System.Windows.Forms.Button();
             this.buttonSearchNext = new System.Windows.Forms.Button();
             this.buttonClearSearch = new System.Windows.Forms.Button();
@@ -46,7 +46,6 @@
             this.tableSearchRow.SuspendLayout();
             this.panelSearch.SuspendLayout();
             this.panelSearchButtons.SuspendLayout();
-            this.panelLeft.SuspendLayout();
             this.panelBottom.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -54,10 +53,10 @@
             // 
             this.panelContent.AutoScroll = true;
             this.panelContent.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panelContent.Location = new System.Drawing.Point(220, 66);
+            this.panelContent.Location = new System.Drawing.Point(220, 46);
             this.panelContent.Name = "panelContent";
             this.panelContent.Padding = new System.Windows.Forms.Padding(16, 12, 16, 12);
-            this.panelContent.Size = new System.Drawing.Size(780, 556);
+            this.panelContent.Size = new System.Drawing.Size(780, 582);
             this.panelContent.TabIndex = 0;
             // 
             // panelSearchHost
@@ -74,7 +73,7 @@
             // 
             this.tableSearchRow.ColumnCount = 3;
             this.tableSearchRow.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tableSearchRow.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.AutoSize));
+            this.tableSearchRow.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
             this.tableSearchRow.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
             this.tableSearchRow.Controls.Add(this.panelSearch, 0, 0);
             this.tableSearchRow.Controls.Add(this.panelSearchButtons, 1, 0);
@@ -84,7 +83,7 @@
             this.tableSearchRow.Margin = new System.Windows.Forms.Padding(0);
             this.tableSearchRow.Name = "tableSearchRow";
             this.tableSearchRow.RowCount = 1;
-            this.tableSearchRow.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
+            this.tableSearchRow.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.tableSearchRow.Size = new System.Drawing.Size(968, 30);
             this.tableSearchRow.TabIndex = 0;
             // 
@@ -97,7 +96,7 @@
             this.panelSearch.Margin = new System.Windows.Forms.Padding(0, 0, 8, 0);
             this.panelSearch.Name = "panelSearch";
             this.panelSearch.Padding = new System.Windows.Forms.Padding(8, 1, 4, 1);
-            this.panelSearch.Size = new System.Drawing.Size(472, 26);
+            this.panelSearch.Size = new System.Drawing.Size(425, 30);
             this.panelSearch.TabIndex = 0;
             // 
             // textBoxSearch
@@ -106,7 +105,7 @@
             this.textBoxSearch.Dock = System.Windows.Forms.DockStyle.Fill;
             this.textBoxSearch.Location = new System.Drawing.Point(8, 1);
             this.textBoxSearch.Name = "textBoxSearch";
-            this.textBoxSearch.Size = new System.Drawing.Size(440, 20);
+            this.textBoxSearch.Size = new System.Drawing.Size(411, 13);
             this.textBoxSearch.TabIndex = 0;
             // 
             // panelSearchButtons
@@ -117,11 +116,10 @@
             this.panelSearchButtons.Controls.Add(this.buttonSearchPrev);
             this.panelSearchButtons.Controls.Add(this.buttonSearchNext);
             this.panelSearchButtons.Controls.Add(this.buttonClearSearch);
-            this.panelSearchButtons.FlowDirection = System.Windows.Forms.FlowDirection.LeftToRight;
-            this.panelSearchButtons.Location = new System.Drawing.Point(480, 1);
+            this.panelSearchButtons.Location = new System.Drawing.Point(433, 1);
             this.panelSearchButtons.Margin = new System.Windows.Forms.Padding(0);
             this.panelSearchButtons.Name = "panelSearchButtons";
-            this.panelSearchButtons.Size = new System.Drawing.Size(100, 24);
+            this.panelSearchButtons.Size = new System.Drawing.Size(102, 28);
             this.panelSearchButtons.TabIndex = 1;
             this.panelSearchButtons.WrapContents = false;
             // 
@@ -169,34 +167,32 @@
             // labelSearchInfo
             // 
             this.labelSearchInfo.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.labelSearchInfo.Location = new System.Drawing.Point(592, 3);
+            this.labelSearchInfo.Location = new System.Drawing.Point(538, 0);
             this.labelSearchInfo.Name = "labelSearchInfo";
             this.labelSearchInfo.Padding = new System.Windows.Forms.Padding(8, 0, 0, 0);
-            this.labelSearchInfo.Size = new System.Drawing.Size(376, 24);
+            this.labelSearchInfo.Size = new System.Drawing.Size(427, 30);
             this.labelSearchInfo.TabIndex = 2;
-            this.labelSearchInfo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.labelSearchInfo.Text = "search info";
+            this.labelSearchInfo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // panelLeft
             // 
             this.panelLeft.Dock = System.Windows.Forms.DockStyle.Left;
-            this.panelLeft.Location = new System.Drawing.Point(0, 62);
+            this.panelLeft.Location = new System.Drawing.Point(0, 46);
             this.panelLeft.Name = "panelLeft";
             this.panelLeft.Padding = new System.Windows.Forms.Padding(12, 8, 4, 8);
-            this.panelLeft.Size = new System.Drawing.Size(220, 562);
+            this.panelLeft.Size = new System.Drawing.Size(220, 582);
             this.panelLeft.TabIndex = 2;
-            // 
-            // panelLeft holds the navigation list, it is created in SettingsMain.
             // 
             // panelBottom
             // 
             this.panelBottom.Controls.Add(this.labelApplyHint);
             this.panelBottom.Controls.Add(this.buttonApply);
             this.panelBottom.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.panelBottom.Location = new System.Drawing.Point(220, 626);
+            this.panelBottom.Location = new System.Drawing.Point(0, 628);
             this.panelBottom.Name = "panelBottom";
             this.panelBottom.Padding = new System.Windows.Forms.Padding(16, 8, 16, 12);
-            this.panelBottom.Size = new System.Drawing.Size(780, 62);
+            this.panelBottom.Size = new System.Drawing.Size(1000, 62);
             this.panelBottom.TabIndex = 3;
             // 
             // labelApplyHint
@@ -205,17 +201,17 @@
             this.labelApplyHint.Location = new System.Drawing.Point(16, 8);
             this.labelApplyHint.Name = "labelApplyHint";
             this.labelApplyHint.Padding = new System.Windows.Forms.Padding(0, 13, 12, 0);
-            this.labelApplyHint.Size = new System.Drawing.Size(608, 42);
+            this.labelApplyHint.Size = new System.Drawing.Size(828, 42);
             this.labelApplyHint.TabIndex = 0;
             this.labelApplyHint.Text = "apply hint";
             // 
             // buttonApply
             // 
             this.buttonApply.Dock = System.Windows.Forms.DockStyle.Right;
-            this.buttonApply.Location = new System.Drawing.Point(624, 8);
-            this.buttonApply.Name = "buttonApply";
+            this.buttonApply.Location = new System.Drawing.Point(844, 8);
             this.buttonApply.Margin = new System.Windows.Forms.Padding(0, 10, 0, 10);
-            this.buttonApply.Size = new System.Drawing.Size(140, 22);
+            this.buttonApply.Name = "buttonApply";
+            this.buttonApply.Size = new System.Drawing.Size(140, 42);
             this.buttonApply.TabIndex = 1;
             this.buttonApply.Text = "Apply";
             this.buttonApply.UseVisualStyleBackColor = true;
@@ -237,14 +233,12 @@
             this.ShowInTaskbar = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "SettingsMain";
+            this.panelSearchHost.ResumeLayout(false);
+            this.tableSearchRow.ResumeLayout(false);
+            this.tableSearchRow.PerformLayout();
             this.panelSearch.ResumeLayout(false);
             this.panelSearch.PerformLayout();
             this.panelSearchButtons.ResumeLayout(false);
-            this.panelSearchButtons.PerformLayout();
-            this.tableSearchRow.ResumeLayout(false);
-            this.tableSearchRow.PerformLayout();
-            this.panelSearchHost.ResumeLayout(false);
-            this.panelLeft.ResumeLayout(false);
             this.panelBottom.ResumeLayout(false);
             this.ResumeLayout(false);
 
