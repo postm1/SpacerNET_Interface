@@ -19,6 +19,7 @@ namespace SpacerUnion
         private readonly Label mouseHelp, cameraHelp, bindingsHelp;
         private readonly Button apply, undo, clear;
         private bool updating;
+        private bool syncedFromBackend;
         private int displayedMode = -1;
 
         public GroupSelectionForm(MainForm owner)
@@ -213,17 +214,23 @@ namespace SpacerUnion
             if(IsDisposed)return;
             updating=true;
             try {
-                Imports.Stack_PushString("multiSelectionFilter");
-                int selectedFilter=Imports.Extern_GetSetting();
-                int newFilter=selectedFilter>=0&&selectedFilter<filter.Items.Count?selectedFilter:0;
-                if(filter.SelectedIndex!=newFilter)filter.SelectedIndex=newFilter;
-                Imports.Stack_PushString("multiSelectionTransformMode");
-                int selectedMode=Imports.Extern_GetSetting()==1?1:0;
-                if(mode.SelectedIndex!=selectedMode)mode.SelectedIndex=selectedMode;
-                SetDisplayedMode(selectedMode);
-                Imports.Stack_PushString("multiSelectionThroughWalls");
-                bool throughState=Imports.Extern_GetSetting()!=0;
-                if(through.Checked!=throughState)through.Checked=throughState;
+                if(!syncedFromBackend) {
+                    syncedFromBackend=true; // bridge calls below could re-enter, sync only once
+                    SyncFromBackend();
+                }
+                // Filter and through-walls are changed only by this window and are pushed to
+                // the backend right away; nothing else writes them. Reading them back through
+                // the shared string-stack bridge is pure noise: the bridge can race with engine
+                // stack pushes and hand back a stale value, which used to snap the filter combo
+                // to item 0 while the user was still picking. So no readback for those two.
+                // The transform mode can also change from scene hotkeys (1/2), and those keys
+                // only reach us when the scene has focus: sync it when focus is somewhere else.
+                if(!ContainsFocus) {
+                    Imports.Stack_PushString("multiSelectionTransformMode");
+                    int selectedMode=Imports.Extern_GetSetting()==1?1:0;
+                    if(mode.SelectedIndex!=selectedMode)mode.SelectedIndex=selectedMode;
+                    SetDisplayedMode(selectedMode);
+                }
                 int count=Imports.Extern_GetMultiSelectionCount();
                 SetText(selectedCount,Localizator.Get("MULTI_SELECTED")+": "+count);
                 bool editing=Imports.Extern_IsGameModActive()==0;
@@ -233,6 +240,23 @@ namespace SpacerUnion
                 filter.Enabled=mode.Enabled=through.Enabled=editing;
                 foreach(var number in deltas)number.Enabled=editing;
             } finally {updating=false;}
+        }
+
+        /// <summary>Filter and transform mode persist between sessions (CSettings ini), so restore
+        /// them into the UI exactly once before the user can edit; the filter drives selection in
+        /// the backend from startup and the UI must not show or push a different value.</summary>
+        private void SyncFromBackend()
+        {
+            Imports.Stack_PushString("multiSelectionFilter");
+            int storedFilter=Imports.Extern_GetSetting();
+            if(storedFilter>=0&&storedFilter<filter.Items.Count&&filter.SelectedIndex!=storedFilter)
+                filter.SelectedIndex=storedFilter;
+            Imports.Stack_PushString("multiSelectionTransformMode");
+            int storedMode=Imports.Extern_GetSetting()==1?1:0;
+            if(mode.SelectedIndex!=storedMode) {
+                mode.SelectedIndex=storedMode; // guard in the handler keeps this from re-pushing
+                SetDisplayedMode(storedMode);
+            }
         }
     }
 }
