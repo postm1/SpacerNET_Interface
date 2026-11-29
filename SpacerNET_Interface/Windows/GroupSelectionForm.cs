@@ -142,7 +142,9 @@ namespace SpacerUnion
                 "zCVobLight", "zCVobSound", Localizator.Get("VOB_FILTER_IGNORE_PFX"),
                 Localizator.Get("VOB_FILTER_SHOW_ONLY_INVISIBLE"), Localizator.Get("VOB_FILTER_IGNORE_DECALS"),
                 Localizator.Get("VOB_FILTER_IGNORE_DECALS_PFX"), "zCDecal", "PFX (zCParticleFX)",
-                "zCTrigger", "zCZone", "oCZoneMusic"
+                "zCTrigger", "zCZone", "oCZoneMusic",
+                // Class-name filters stay untranslated, matching the entries above.
+                "Only zCVob (base class)", "zCVob (base class) + oCMOB (with subclasses)"
             };
         }
 
