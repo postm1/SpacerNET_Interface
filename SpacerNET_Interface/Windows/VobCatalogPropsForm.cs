@@ -40,17 +40,23 @@ namespace SpacerUnion.Windows
             bool statColl = checkBoxStatic.Checked;
             bool isStaticVob = checkBoxIsStaticVob.Checked;
 
-            int aniMode = comboBoxVisualAniMode.SelectedIndex;
-
-            if (aniMode < 0) aniMode = 0;
-
-            string strengthText = textBoxVisualAniModeStrength.Text.Trim();
+            // visualAniMode/visualAniModeStrength exist only in G2; on G1 keep 0
+            int aniMode = 0;
             float aniModeStrength = 0f;
 
-            if (strengthText.Length > 0 && !float.TryParse(strengthText, NumberStyles.Float, CultureInfo.InvariantCulture, out aniModeStrength))
+            if (Imports.Extern_IsGothic_1() != 1)
             {
-                MessageBox.Show(Localizator.Get("WIN_VOBCATALOG_BAD_FLOAT"));
-                return;
+                aniMode = comboBoxVisualAniMode.SelectedIndex;
+
+                if (aniMode < 0) aniMode = 0;
+
+                string strengthText = textBoxVisualAniModeStrength.Text.Trim();
+
+                if (strengthText.Length > 0 && !float.TryParse(strengthText, NumberStyles.Float, CultureInfo.InvariantCulture, out aniModeStrength))
+                {
+                    MessageBox.Show(Localizator.Get("WIN_VOBCATALOG_BAD_FLOAT"));
+                    return;
+                }
             }
 
             if (confType == "VOBCATALOG_ADD_NEW")
@@ -98,6 +104,13 @@ namespace SpacerUnion.Windows
         private void VobCatalogPropsForm_Shown(object sender, EventArgs e)
         {
             this.textBoxValueEnter.Focus();
+
+            bool g1 = Imports.Extern_IsGothic_1() == 1;
+
+            labelVisualAniMode.Visible = !g1;
+            comboBoxVisualAniMode.Visible = !g1;
+            labelVisualAniModeStrength.Visible = !g1;
+            textBoxVisualAniModeStrength.Visible = !g1;
 
             if (clearText)
             {
