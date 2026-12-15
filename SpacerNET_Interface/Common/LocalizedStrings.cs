@@ -789,6 +789,7 @@ namespace SpacerUnion.Common
             AddNewWord("WIN_VOBCATALOG_IS_STATIC_VOB", new List<string> { "Статичный воб (isStatic): ", "Static vob (isStatic): ", "Statische VOB (isStatic): ", "Vob statyczny (isStatic): ", "Statický vob (isStatic): " });
             AddNewWord("WIN_VOBCATALOG_BAD_SYMBOL", new List<string> { "Нельзя использовать символ ;", "Symbol ; is not allowed here", "Symbol ; ist nicht erlaubt", "Znak ; nie jest dozwolony w tym miejscu", "Symbol ; zde není povolen" });
             AddNewWord("WIN_VOBCATALOG_HIDE_PREVIEW", new List<string> { "Скрывать 3D превью-модель при скрытии окна", "Hide 3D preview when window is hidden", "3D-Vorschau ausblenden, wenn das Fenster ausgeblendet ist", "Schowaj podgląd 3d gdy okno jest schowane", "Skrytí 3D náhledu při skrytém okně" });
+            AddNewWord("WIN_VOBCATALOG_BAD_FLOAT", new List<string> { "Неверное число в visualAniModeStrength", "Invalid number in visualAniModeStrength", "Ungültige Zahl in visualAniModeStrength", "Nieprawidłowa liczba w visualAniModeStrength", "Neplatné číslo v visualAniModeStrength" });
 
             AddNewWord("WIN_VOBCATALOG_GROUPS", new List<string> { "Группы", "Groups", "Gruppen", "Grupy", "Skupiny" });
             AddNewWord("WIN_VOBCATALOG_ITEMS", new List<string> { "Элементы", "Entries", "Einträge", "Wpisy", "Záznamy" });

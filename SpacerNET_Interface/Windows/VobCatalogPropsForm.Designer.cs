@@ -37,11 +37,15 @@ namespace SpacerUnion.Windows
             this.checkBoxStatic = new System.Windows.Forms.CheckBox();
             this.buttonOpenFile = new System.Windows.Forms.Button();
             this.checkBoxIsStaticVob = new System.Windows.Forms.CheckBox();
+            this.labelVisualAniMode = new System.Windows.Forms.Label();
+            this.comboBoxVisualAniMode = new System.Windows.Forms.ComboBox();
+            this.labelVisualAniModeStrength = new System.Windows.Forms.Label();
+            this.textBoxVisualAniModeStrength = new System.Windows.Forms.TextBox();
             this.SuspendLayout();
             // 
             // buttonConfirmNo
             // 
-            this.buttonConfirmNo.Location = new System.Drawing.Point(204, 141);
+            this.buttonConfirmNo.Location = new System.Drawing.Point(204, 152);
             this.buttonConfirmNo.Name = "buttonConfirmNo";
             this.buttonConfirmNo.Size = new System.Drawing.Size(124, 23);
             this.buttonConfirmNo.TabIndex = 7;
@@ -51,7 +55,7 @@ namespace SpacerUnion.Windows
             // 
             // buttonConfirmYes
             // 
-            this.buttonConfirmYes.Location = new System.Drawing.Point(86, 141);
+            this.buttonConfirmYes.Location = new System.Drawing.Point(86, 152);
             this.buttonConfirmYes.Name = "buttonConfirmYes";
             this.buttonConfirmYes.Size = new System.Drawing.Size(112, 23);
             this.buttonConfirmYes.TabIndex = 6;
@@ -78,7 +82,7 @@ namespace SpacerUnion.Windows
             // checkBoxDynColl
             // 
             this.checkBoxDynColl.AutoSize = true;
-            this.checkBoxDynColl.Location = new System.Drawing.Point(27, 59);
+            this.checkBoxDynColl.Location = new System.Drawing.Point(27, 60);
             this.checkBoxDynColl.Name = "checkBoxDynColl";
             this.checkBoxDynColl.Size = new System.Drawing.Size(107, 17);
             this.checkBoxDynColl.TabIndex = 8;
@@ -88,7 +92,7 @@ namespace SpacerUnion.Windows
             // checkBoxStatic
             // 
             this.checkBoxStatic.AutoSize = true;
-            this.checkBoxStatic.Location = new System.Drawing.Point(27, 82);
+            this.checkBoxStatic.Location = new System.Drawing.Point(27, 88);
             this.checkBoxStatic.Name = "checkBoxStatic";
             this.checkBoxStatic.Size = new System.Drawing.Size(93, 17);
             this.checkBoxStatic.TabIndex = 9;
@@ -108,18 +112,56 @@ namespace SpacerUnion.Windows
             // checkBoxIsStaticVob
             // 
             this.checkBoxIsStaticVob.AutoSize = true;
-            this.checkBoxIsStaticVob.Location = new System.Drawing.Point(27, 105);
+            this.checkBoxIsStaticVob.Location = new System.Drawing.Point(27, 116);
             this.checkBoxIsStaticVob.Name = "checkBoxIsStaticVob";
             this.checkBoxIsStaticVob.Size = new System.Drawing.Size(70, 17);
             this.checkBoxIsStaticVob.TabIndex = 11;
             this.checkBoxIsStaticVob.Text = "staticVob";
             this.checkBoxIsStaticVob.UseVisualStyleBackColor = true;
             // 
+            // labelVisualAniMode
+            // 
+            this.labelVisualAniMode.AutoSize = true;
+            this.labelVisualAniMode.Location = new System.Drawing.Point(205, 56);
+            this.labelVisualAniMode.Name = "labelVisualAniMode";
+            this.labelVisualAniMode.Size = new System.Drawing.Size(49, 13);
+            this.labelVisualAniMode.TabIndex = 12;
+            this.labelVisualAniMode.Text = "visualAniMode";
+            // 
+            // comboBoxVisualAniMode
+            // 
+            this.comboBoxVisualAniMode.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.comboBoxVisualAniMode.FormattingEnabled = true;
+            this.comboBoxVisualAniMode.Items.AddRange(new object[] {
+            "NONE",
+            "WIND",
+            "WIND2"});
+            this.comboBoxVisualAniMode.Location = new System.Drawing.Point(205, 72);
+            this.comboBoxVisualAniMode.Name = "comboBoxVisualAniMode";
+            this.comboBoxVisualAniMode.Size = new System.Drawing.Size(110, 21);
+            this.comboBoxVisualAniMode.TabIndex = 13;
+            // 
+            // labelVisualAniModeStrength
+            // 
+            this.labelVisualAniModeStrength.AutoSize = true;
+            this.labelVisualAniModeStrength.Location = new System.Drawing.Point(205, 96);
+            this.labelVisualAniModeStrength.Name = "labelVisualAniModeStrength";
+            this.labelVisualAniModeStrength.Size = new System.Drawing.Size(49, 13);
+            this.labelVisualAniModeStrength.TabIndex = 14;
+            this.labelVisualAniModeStrength.Text = "visualAniModeStrength";
+            // 
+            // textBoxVisualAniModeStrength
+            // 
+            this.textBoxVisualAniModeStrength.Location = new System.Drawing.Point(205, 112);
+            this.textBoxVisualAniModeStrength.Name = "textBoxVisualAniModeStrength";
+            this.textBoxVisualAniModeStrength.Size = new System.Drawing.Size(110, 20);
+            this.textBoxVisualAniModeStrength.TabIndex = 15;
+            // 
             // VobCatalogPropsForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(435, 176);
+            this.ClientSize = new System.Drawing.Size(435, 190);
             this.Controls.Add(this.checkBoxIsStaticVob);
             this.Controls.Add(this.buttonOpenFile);
             this.Controls.Add(this.checkBoxStatic);
@@ -128,6 +170,10 @@ namespace SpacerUnion.Windows
             this.Controls.Add(this.buttonConfirmYes);
             this.Controls.Add(this.labelTextShow);
             this.Controls.Add(this.textBoxValueEnter);
+            this.Controls.Add(this.labelVisualAniMode);
+            this.Controls.Add(this.comboBoxVisualAniMode);
+            this.Controls.Add(this.labelVisualAniModeStrength);
+            this.Controls.Add(this.textBoxVisualAniModeStrength);
             this.DoubleBuffered = true;
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
@@ -153,5 +199,9 @@ namespace SpacerUnion.Windows
         public System.Windows.Forms.CheckBox checkBoxStatic;
         private System.Windows.Forms.Button buttonOpenFile;
         public System.Windows.Forms.CheckBox checkBoxIsStaticVob;
+        public System.Windows.Forms.Label labelVisualAniMode;
+        public System.Windows.Forms.ComboBox comboBoxVisualAniMode;
+        public System.Windows.Forms.Label labelVisualAniModeStrength;
+        public System.Windows.Forms.TextBox textBoxVisualAniModeStrength;
     }
 }

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -39,6 +40,19 @@ namespace SpacerUnion.Windows
             bool statColl = checkBoxStatic.Checked;
             bool isStaticVob = checkBoxIsStaticVob.Checked;
 
+            int aniMode = comboBoxVisualAniMode.SelectedIndex;
+
+            if (aniMode < 0) aniMode = 0;
+
+            string strengthText = textBoxVisualAniModeStrength.Text.Trim();
+            float aniModeStrength = 0f;
+
+            if (strengthText.Length > 0 && !float.TryParse(strengthText, NumberStyles.Float, CultureInfo.InvariantCulture, out aniModeStrength))
+            {
+                MessageBox.Show(Localizator.Get("WIN_VOBCATALOG_BAD_FLOAT"));
+                return;
+            }
+
             if (confType == "VOBCATALOG_ADD_NEW")
             {
                 string text = textBoxValueEnter.Text.Trim();
@@ -51,7 +65,7 @@ namespace SpacerUnion.Windows
 
                
 
-                SpacerNET.vobCatForm.NewItem(text, dynColl, statColl, isStaticVob);
+                SpacerNET.vobCatForm.NewItem(text, dynColl, statColl, isStaticVob, aniMode, aniModeStrength);
             }
             else if (confType == "VOBCATALOG_CHANGE_ELEMENT")
             {
@@ -65,7 +79,7 @@ namespace SpacerUnion.Windows
 
     
 
-                SpacerNET.vobCatForm.ChangeItem(text, dynColl, statColl, isStaticVob);
+                SpacerNET.vobCatForm.ChangeItem(text, dynColl, statColl, isStaticVob, aniMode, aniModeStrength);
             }
             this.Hide();
         }
@@ -88,6 +102,8 @@ namespace SpacerUnion.Windows
             if (clearText)
             {
                 this.textBoxValueEnter.Clear();
+                comboBoxVisualAniMode.SelectedIndex = 0;
+                textBoxVisualAniModeStrength.Text = "0";
             }
         }
 

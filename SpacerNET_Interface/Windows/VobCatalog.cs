@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -210,7 +211,7 @@ namespace SpacerUnion.Windows
 
         }
 
-        public void NewItem(string name, bool dynColl, bool statColl, bool staticVob)
+        public void NewItem(string name, bool dynColl, bool statColl, bool staticVob, int aniMode, float aniModeStrength)
         {
             if (listBoxGroups.SelectedItem != null)
             {
@@ -230,6 +231,8 @@ namespace SpacerUnion.Windows
                 newEntry.DynColl = dynColl;
                 newEntry.StatColl = statColl;
                 newEntry.IsStaticVob = staticVob;
+                newEntry.AniMode = aniMode;
+                newEntry.AniModeStrength = aniModeStrength;
 
                 listBoxItems.Items.Add(name);
 
@@ -239,7 +242,7 @@ namespace SpacerUnion.Windows
             }
         }
 
-        public void ChangeItem(string name, bool dynColl, bool statColl, bool isStaticVob)
+        public void ChangeItem(string name, bool dynColl, bool statColl, bool isStaticVob, int aniMode, float aniModeStrength)
         {
             if (listBoxItems.SelectedItem != null && listBoxGroups.SelectedItem != null)
             {
@@ -259,6 +262,8 @@ namespace SpacerUnion.Windows
                     newEntry.DynColl = dynColl;
                     newEntry.StatColl = statColl;
                     newEntry.IsStaticVob = isStaticVob;
+                    newEntry.AniMode = aniMode;
+                    newEntry.AniModeStrength = aniModeStrength;
 
                     listBoxItems.Items[listBoxItems.SelectedIndex] = name;
 
@@ -276,6 +281,8 @@ namespace SpacerUnion.Windows
                             element.DynColl = newEntry.DynColl;
                             element.StatColl = newEntry.StatColl;
                             element.IsStaticVob = newEntry.IsStaticVob;
+                            element.AniMode = newEntry.AniMode;
+                            element.AniModeStrength = newEntry.AniModeStrength;
                         }
 
                     }
@@ -382,6 +389,7 @@ namespace SpacerUnion.Windows
 
                     if (split.Length == 5)
                     {
+                        // old format: no wind fields (visualAniMode, visualAniModeStrength)
                         string groupName = split[0];
 
                         int count = vobMan.entries.Where(x => x.GroupName == groupName).Count();
@@ -391,6 +399,28 @@ namespace SpacerUnion.Windows
                         newEntry.DynColl = Convert.ToBoolean(split[2]);
                         newEntry.StatColl = Convert.ToBoolean(split[3]);
                         newEntry.IsStaticVob = Convert.ToBoolean(split[4]);
+                    }
+                    else if (split.Length == 7)
+                    {
+                        // new format: + visualAniMode;visualAniModeStrength
+                        string groupName = split[0];
+
+                        int count = vobMan.entries.Where(x => x.GroupName == groupName).Count();
+
+                        var newEntry = vobMan.AddNew(groupName, split[1], count);
+
+                        newEntry.DynColl = Convert.ToBoolean(split[2]);
+                        newEntry.StatColl = Convert.ToBoolean(split[3]);
+                        newEntry.IsStaticVob = Convert.ToBoolean(split[4]);
+
+                        int aniMode;
+                        if (!int.TryParse(split[5], out aniMode)) aniMode = 0;
+
+                        float aniModeStrength;
+                        if (!float.TryParse(split[6], NumberStyles.Float, CultureInfo.InvariantCulture, out aniModeStrength)) aniModeStrength = 0f;
+
+                        newEntry.AniMode = aniMode;
+                        newEntry.AniModeStrength = aniModeStrength;
                     }
                     
                 }
@@ -469,7 +499,9 @@ namespace SpacerUnion.Windows
                             + entry.Visual + ";" 
                             + entry.DynColl + ";" 
                             + entry.StatColl + ";"
-                            + entry.IsStaticVob
+                            + entry.IsStaticVob + ";"
+                            + entry.AniMode + ";"
+                            + entry.AniModeStrength.ToString(CultureInfo.InvariantCulture)
                            );
                     }
                 }
@@ -684,6 +716,8 @@ namespace SpacerUnion.Windows
                     propsForm.checkBoxDynColl.Checked = newEntry.DynColl;
                     propsForm.checkBoxStatic.Checked = newEntry.StatColl;
                     propsForm.checkBoxIsStaticVob.Checked = newEntry.IsStaticVob;
+                    propsForm.comboBoxVisualAniMode.SelectedIndex = Math.Min(Math.Max(newEntry.AniMode, 0), 2);
+                    propsForm.textBoxVisualAniModeStrength.Text = newEntry.AniModeStrength.ToString(CultureInfo.InvariantCulture);
 
                     propsForm.ShowDialog(this);
                 }
