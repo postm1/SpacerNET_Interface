@@ -36,6 +36,7 @@ namespace SpacerUnion
         static List<CProperty> compareProps = new List<CProperty>();
         static List<CProperty> newProps = new List<CProperty>();
         static List<CProperty> convertProps = new List<CProperty>();
+        static int convertLogCount = 0;
         static int selectTabBlocked = 0;
 
         public Dictionary<string, List<string>> spawnListData;
@@ -2494,6 +2495,9 @@ namespace SpacerUnion
             string selectedClass = cb.Text.Replace(".", "").Trim();
             // ConsoleEx.WriteLineRed(selectedClass);
 
+            bool debug = false; // отладочный вывод в консоль
+            if (debug) ConsoleEx.WriteLineGreen("[CONVERT] search class selected: '" + selectedClass + "'");
+
             Imports.Stack_PushString(selectedClass);
             Imports.Extern_GetClassFields(false);
 
@@ -2945,6 +2949,8 @@ namespace SpacerUnion
 
             bool checkValueFound = false;
 
+            bool debug = false; // отладочный вывод в консоль
+
             if (comboBoxSearchType.SelectedItem == null)
             {
                 return;
@@ -3082,6 +3088,9 @@ namespace SpacerUnion
                     MessageBox.Show(Localizator.Get("NO_CONVERT_TARGET_CLASS"));
                     return;
                 }
+
+                convertLogCount = 0;
+                if (debug) ConsoleEx.WriteLineGreen("[CONVERT] button9: target class='" + targetClass + "'");
             }
 
             if (comboBoxSearchType.SelectedIndex != 0 && comboBoxSearchType.SelectedIndex != 5)
@@ -3141,8 +3150,12 @@ namespace SpacerUnion
             Imports.Stack_PushInt(Convert.ToInt32(checkBoxMatchNames.Checked));
             Imports.Stack_PushInt(collectRadius);
 
+            if (debug) ConsoleEx.WriteLineGreen("[CONVERT] button9: mode=" + comboBoxSearchType.SelectedIndex + " countSelected=" + countSelected);
+
             int result = Imports.Extern_SearchVobs(checkBoxSearchDerived.Checked, 
                 checkBoxSearchHasChildren.Checked, comboBoxSearchType.SelectedIndex, Convert.ToInt32(fastSearchType));
+
+            if (debug) ConsoleEx.WriteLineGreen("[CONVERT] button9: engine result=" + result);
 
 
             s.Stop();
@@ -3242,6 +3255,13 @@ namespace SpacerUnion
         public static bool ConvertVobs()
         {
             string vobInfo = Imports.Stack_PeekString();
+
+            bool debug = false; // отладочный вывод в консоль
+            bool dbg = debug && convertLogCount < 3;
+            convertLogCount++;
+
+            if (dbg)
+                ConsoleEx.WriteLineGreen("[CONVERT] ConvertVobs: vobInfo.len=" + vobInfo.Length);
 
             convertProps.Clear();
             foldersConvertVob.Clear();
@@ -3355,6 +3375,46 @@ namespace SpacerUnion
             for (int j = 0; j < raw.Length; j++)
             {
                 str.Append(raw[j] + "\n");
+            }
+
+            // отмеченные поля "Новый", которых нет в дампе старой вобы: добавляем
+            // строкой в итоговый дамп — движок применит их по имени к структуре
+            // целевого класса (напр. focusName есть у oCMOB, но нет у zCVob)
+            int addedCount = 0;
+
+            for (int i = 0; i < newProps.Count; i++)
+            {
+                if (!newProps[i].selectedForSearch) continue;
+
+                bool found = false;
+
+                for (int pc = 0; pc < convertProps.Count; pc++)
+                {
+                    if (convertProps[pc].Name == newProps[i].Name)
+                    {
+                        found = true;
+                        break;
+                    }
+                }
+
+                if (!found)
+                {
+                    str.Append(newProps[i].Name + "=" + newProps[i].GetNameType() + ":"
+                        + newProps[i].value + "\n");
+                    addedCount++;
+                }
+            }
+
+            if (dbg)
+            {
+                int newSelected = 0;
+                for (int i = 0; i < newProps.Count; i++)
+                    if (newProps[i].selectedForSearch) newSelected++;
+
+                ConsoleEx.WriteLineGreen("[CONVERT] ConvertVobs: words=" + words.Length
+                    + " newProps=" + newProps.Count + " newSelected=" + newSelected
+                    + " convertProps=" + convertProps.Count + " added=" + addedCount
+                    + " result.len=" + str.Length);
             }
 
             Imports.Stack_PushString(str.ToString());
@@ -3673,6 +3733,10 @@ namespace SpacerUnion
         {
             ComboBox cb = sender as ComboBox;
 
+            bool debug = false; // отладочный вывод в консоль
+            if (debug) ConsoleEx.WriteLineGreen("[CONVERT] mode switch: index=" + cb.SelectedIndex
+                + " old=" + radioButtonConvertOld.Checked + " new=" + radioButtonConvertNew.Checked);
+
             comboBoxSearchClassReplace.Visible = false;
             radioButtonConvertOld.Visible = false;
             radioButtonConvertNew.Visible = false;
@@ -3728,14 +3792,22 @@ namespace SpacerUnion
 
                 string selectedClass = comboBoxSearchClass.Text.Replace(".", "").Trim();
 
-                Imports.Stack_PushString(selectedClass);
-                Imports.Extern_GetClassFields(true);
+                if (selectedClass.Length == 0)
+                {
+                    // пустой класс: движок не вызываем (пустой класс сбрасывает состояние поиска)
+                    FillClassFieldsConvert("");
+                }
+                else
+                {
+                    Imports.Stack_PushString(selectedClass);
+                    Imports.Extern_GetClassFields(true);
 
-                string result = Imports.Stack_PeekString();
+                    string result = Imports.Stack_PeekString();
 
-                FillClassFields(result);
+                    FillClassFields(result);
 
-                comboBoxSearchClassReplace_SelectedIndexChanged(comboBoxSearchClassReplace, null);
+                    comboBoxSearchClassReplace_SelectedIndexChanged(comboBoxSearchClassReplace, null);
+                }
             }
 
 
@@ -3795,6 +3867,17 @@ namespace SpacerUnion
                 string selectedClass = comboBoxSearchClassReplace.Text.Replace(".", "").Trim();
                 // ConsoleEx.WriteLineRed(selectedClass);
 
+                bool debug = false; // отладочный вывод в консоль
+                if (debug) ConsoleEx.WriteLineGreen("[CONVERT] radio New: target='" + selectedClass + "'");
+
+                if (selectedClass.Length == 0)
+                {
+                    // пустой целевой класс: движок не вызываем (пустой класс сбрасывает
+                    // состояние поиска), только чистим newProps
+                    FillClassFieldsConvert("");
+                    return;
+                }
+
                 Imports.Stack_PushString(selectedClass);
                 Imports.Extern_GetClassFields(true);
 
@@ -3819,6 +3902,15 @@ namespace SpacerUnion
 
                 string selectedClass = comboBoxSearchClass.Text.Replace(".", "").Trim();
 
+                bool debug = false; // отладочный вывод в консоль
+                if (debug) ConsoleEx.WriteLineGreen("[CONVERT] radio Old: source='" + selectedClass + "'");
+
+                if (selectedClass.Length == 0)
+                {
+                    FillClassFields("", false);
+                    return;
+                }
+
                 Imports.Stack_PushString(selectedClass);
                 Imports.Extern_GetClassFields(false);
 
@@ -3838,6 +3930,15 @@ namespace SpacerUnion
             }
 
             string selectedClass = cb.Text.Replace(".", "").Trim();
+
+            bool debug = false; // отладочный вывод в консоль
+            if (debug) ConsoleEx.WriteLineGreen("[CONVERT] replace combo: target='" + selectedClass + "'");
+
+            if (selectedClass.Length == 0)
+            {
+                FillClassFieldsConvert("");
+                return;
+            }
 
             Imports.Stack_PushString(selectedClass);
             Imports.Extern_GetClassFields(true);
