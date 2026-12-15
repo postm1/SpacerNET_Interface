@@ -1650,7 +1650,7 @@
             // radioButtonConvertNew
             // 
             this.radioButtonConvertNew.AutoSize = true;
-            this.radioButtonConvertNew.Location = new System.Drawing.Point(163, 181);
+            this.radioButtonConvertNew.Location = new System.Drawing.Point(478, 20);
             this.radioButtonConvertNew.Name = "radioButtonConvertNew";
             this.radioButtonConvertNew.Size = new System.Drawing.Size(59, 17);
             this.radioButtonConvertNew.TabIndex = 20;
@@ -1662,7 +1662,7 @@
             // radioButtonConvertOld
             // 
             this.radioButtonConvertOld.AutoSize = true;
-            this.radioButtonConvertOld.Location = new System.Drawing.Point(81, 160);
+            this.radioButtonConvertOld.Location = new System.Drawing.Point(411, 20);
             this.radioButtonConvertOld.Name = "radioButtonConvertOld";
             this.radioButtonConvertOld.Size = new System.Drawing.Size(63, 17);
             this.radioButtonConvertOld.TabIndex = 19;

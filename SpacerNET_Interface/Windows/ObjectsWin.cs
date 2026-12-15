@@ -2519,6 +2519,7 @@ namespace SpacerUnion
 
                 if (radioButtonConvertOld.Checked)
                 {
+                    if (index >= searchProps.Count) return;
                     prop = searchProps[index];
                     if (prop.selectedForSearch)
                     {
@@ -2538,6 +2539,7 @@ namespace SpacerUnion
                 }
                 else
                 {
+                    if (index >= newProps.Count) return;
                     prop = newProps[index];
 
                     if (prop.selectedForSearch)
@@ -2605,11 +2607,18 @@ namespace SpacerUnion
 
                     if (radioButtonConvertOld.Checked)
                     {
-                        prop = searchProps[index];
+                        if (index < searchProps.Count) prop = searchProps[index];
                     }
                     else
                     {
-                        prop = newProps[index];
+                        if (index < newProps.Count) prop = newProps[index];
+                    }
+
+                    // дерево может быть заполнено полями другого класса
+                    // (радиокнопка «Новый» + список searchProps) — тогда prop остаётся null
+                    if (prop == null)
+                    {
+                        return;
                     }
 
 
@@ -2719,12 +2728,14 @@ namespace SpacerUnion
 
                         if (radioButtonConvertOld.Checked)
                         {
-                            prop = searchProps[index];
+                            if (index < searchProps.Count) prop = searchProps[index];
                         }
                         else
                         {
-                            prop = newProps[index];
+                            if (index < newProps.Count) prop = newProps[index];
                         }
+
+                        if (prop == null) return;
 
 
 
@@ -2770,12 +2781,14 @@ namespace SpacerUnion
 
                     if (radioButtonConvertOld.Checked)
                     {
-                        prop = searchProps[index];
+                        if (index < searchProps.Count) prop = searchProps[index];
                     }
                     else
                     {
-                        prop = newProps[index];
+                        if (index < newProps.Count) prop = newProps[index];
                     }
+
+                    if (prop == null) return;
 
                     /*
                     if (prop.backup_value == textBox.Text.Trim())
@@ -2883,12 +2896,14 @@ namespace SpacerUnion
 
                     if (radioButtonConvertOld.Checked)
                     {
-                        prop = searchProps[index];
+                        if (index < searchProps.Count) prop = searchProps[index];
                     }
                     else
                     {
-                        prop = newProps[index];
+                        if (index < newProps.Count) prop = newProps[index];
                     }
+
+                    if (prop == null) return;
 
                     prop.value = textBoxVecSearch0.Text.Trim() + " " + textBoxVecSearch1.Text.Trim() + " " + textBoxVecSearch2.Text.Trim();
 
@@ -3035,6 +3050,26 @@ namespace SpacerUnion
             {
                 MessageBox.Show(Localizator.Get("NO_REPLACE_VOBTREE"));
                 return;
+            }
+
+            if (comboBoxSearchType.SelectedIndex == 1)
+            {
+                string targetClass = comboBoxSearchClassReplace.Text;
+
+                int bracketPos = targetClass.IndexOf('[');
+
+                if (bracketPos >= 0)
+                {
+                    targetClass = targetClass.Substring(0, bracketPos);
+                }
+
+                targetClass = targetClass.Replace(".", "").Trim();
+
+                if (targetClass.Length == 0)
+                {
+                    MessageBox.Show(Localizator.Get("NO_CONVERT_TARGET_CLASS"));
+                    return;
+                }
             }
 
             if (comboBoxSearchType.SelectedIndex != 0 && comboBoxSearchType.SelectedIndex != 5)
@@ -3263,8 +3298,6 @@ namespace SpacerUnion
 
 
 
-            bool changed = false;
-
             for (int i = 0; i < newProps.Count; i++)
                 if (newProps[i].selectedForSearch)
                 {
@@ -3279,64 +3312,43 @@ namespace SpacerUnion
                     if (found)
                     {
                         convertProps[pc] = newProps[i];
-                        changed = true;
                     }
                 }
 
-            bool result = false;
+            // итоговый дамп: исходные строки с применёнными оверрайдами
+            string[] raw = vobInfo.Replace("\t", "").Split('\n');
 
-
-            string className = SpacerNET.objectsWin.comboBoxSearchClassReplace.Text.Replace(".", "").Trim();
-
-
-
-            if (changed)
+            for (int j = 0; j < raw.Length; j++)
             {
-
-                string[] raw = vobInfo.Replace("\t", "").Split('\n');
-
-                for (int j = 0; j < raw.Length; j++)
+                if (raw[j].Length == 0)
                 {
-                    if (raw[j].Length == 0)
-                    {
-                        continue;
-                    }
-
-                    for (int i = 0; i < convertProps.Count; i++)
-                    {
-                        if (Regex.IsMatch(raw[j], "^" + convertProps[i].Name + @"=\w", RegexOptions.IgnoreCase))
-                        {
-                            string baseStr = raw[j].Substring(0, raw[j].IndexOf(':') + 1) + convertProps[i].value;
-                            //Console.WriteLine(baseStr);
-                            raw[j] = baseStr;
-                        }
-                    }
-
+                    continue;
                 }
 
-
-                StringBuilder str = new StringBuilder(); 
-
-                for (int j = 0; j < words.Length; j++)
+                for (int i = 0; i < convertProps.Count; i++)
                 {
-                    str.Append(words[j] + "\n");
+                    if (Regex.IsMatch(raw[j], "^" + convertProps[i].Name + @"=\w", RegexOptions.IgnoreCase))
+                    {
+                        string baseStr = raw[j].Substring(0, raw[j].IndexOf(':') + 1) + convertProps[i].value;
+                        //Console.WriteLine(baseStr);
+                        raw[j] = baseStr;
+                    }
                 }
 
-                Imports.Stack_PushString(str.ToString());
-                Imports.Extern_AddConvertVob();
-                /*
-                zCBuffer zbuf(zstrBuf.ToChar(), zstrBuf.Length());
-
-                zCArchiver* arch = zarcFactory.CreateArchiverRead(&zbuf);
-                arch->SetStringEOL(zSTRING("\n"));
-                arch->ReadObject(vob);
-                arch->Close();
-                zRELEASE(arch);
-                */
-                result = true;
             }
 
-            return result;
+
+            StringBuilder str = new StringBuilder();
+
+            for (int j = 0; j < raw.Length; j++)
+            {
+                str.Append(raw[j] + "\n");
+            }
+
+            Imports.Stack_PushString(str.ToString());
+            Imports.Extern_AddConvertVob();
+
+            return true;
 
         }
 
@@ -3682,9 +3694,6 @@ namespace SpacerUnion
 
             if (cb.SelectedIndex == 1)
             {
-                
-                MessageBox.Show("Not working yet!");
-                return;
                 comboBoxSearchClassReplace.Visible = true;
                 radioButtonConvertOld.Visible = true;
                 radioButtonConvertNew.Visible = true;
