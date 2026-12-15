@@ -70,8 +70,20 @@ namespace SpacerUnion
         }
 
 
+        // подавляет перелив дерева радиокнопками во время Reset() (перезагрузка локации)
+        private bool dontUpdateConvertRadio = false;
+
         public void Reset()
         {
+            // сброс режима конвертации: радиокнопка -> "Старый" (иначе состояние "Новый"
+            // утекает в другие режимы поиска: отметки полей уходят в newProps, а поиск читает searchProps)
+            dontUpdateConvertRadio = true;
+            radioButtonConvertOld.Checked = true;
+            // восстановить дерево свойств поискового класса (после режима "Новый" без
+            // целевого класса оно может быть пустым) — штатный путь заполнения + radio "Old"
+            comboBoxSearchClass_SelectedIndexChanged(comboBoxSearchClass, null);
+            dontUpdateConvertRadio = false;
+
             listBoxSearchResult.Items.Clear();
             comboBoxSearchType.SelectedIndex = 0;
             labelSearchResult.Text = Localizator.Get("vobs_found_amount") + ":";
@@ -3668,6 +3680,17 @@ namespace SpacerUnion
             labelRenameVob.Visible = false;
             checkBoxAutoNumerate.Visible = false;
 
+            // в режиме поиска радиокнопка обязана быть на "Старый": после "Новый"
+            // из режима конвертации поиск/обработчики читают newProps -> поиск не работает.
+            // сброс радиокнопки + восстановление дерева поискового класса (clean=true путь)
+            if (cb.SelectedIndex == 0)
+            {
+                dontUpdateConvertRadio = true;
+                radioButtonConvertOld.Checked = true;
+                comboBoxSearchClass_SelectedIndexChanged(comboBoxSearchClass, null);
+                dontUpdateConvertRadio = false;
+            }
+
             switch (cb.SelectedIndex)
             {
                 case 0: buttonSearchVobsDo.Text = Localizator.Get("VOB_SEARCH_TYPE0"); break;
@@ -3760,6 +3783,8 @@ namespace SpacerUnion
 
         private void radioButtonConvertNew_CheckedChanged(object sender, EventArgs e)
         {
+            if (dontUpdateConvertRadio) return;
+
             RadioButton rb = sender as RadioButton;
 
             if (rb.Checked)
@@ -3783,6 +3808,7 @@ namespace SpacerUnion
 
         private void radioButtonConvertOld_CheckedChanged(object sender, EventArgs e)
         {
+            if (dontUpdateConvertRadio) return;
 
             RadioButton rb = sender as RadioButton;
 
