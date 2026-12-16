@@ -363,12 +363,15 @@ namespace SpacerUnion
            
 
             string name = listBox.GetItemText(listBox.SelectedItem);
-            Imports.Stack_PushString(name);
 
+            // stack protocol of Extern_CreateNewVobVisual (engine reads LIFO):
+            // aniModeStrength (float), aniMode (int), isStaticVob (int), name, vobName, visual
             Imports.Stack_PushString("");
             Imports.Stack_PushString(name);
             Imports.Stack_PushString("zCVobSound");
             Imports.Stack_PushInt(0); //isStaticVob
+            Imports.Stack_PushInt(0); //aniMode
+            Imports.Stack_PushFloat(0f); //aniModeStrength
             Imports.Extern_CreateNewVobVisual(0, 0);
         }
 

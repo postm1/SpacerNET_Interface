@@ -778,10 +778,14 @@ namespace SpacerUnion
             textBoxVobName.Text = "";
 
 
+            // stack protocol of Extern_CreateNewVobVisual (engine reads LIFO):
+            // aniModeStrength (float), aniMode (int), isStaticVob (int), name, vobName, visual
             Imports.Stack_PushString(visualVob);
             Imports.Stack_PushString(vobName);
             Imports.Stack_PushString(name);
             Imports.Stack_PushInt(0); //isStaticVob
+            Imports.Stack_PushInt(0); //aniMode
+            Imports.Stack_PushFloat(0f); //aniModeStrength
             Imports.Extern_CreateNewVobVisual(isDyn, isStat);
 
 
