@@ -684,6 +684,8 @@ namespace SpacerUnion
             TreeEntry entryParent = null;
             TreeEntry entry = null;
 
+            bool debug = false; // debug output to console
+
             try
             {
                 entryParent = globalEntries
@@ -701,9 +703,36 @@ namespace SpacerUnion
                 Utils.Error("updateParentAddNode fail. No parent found. Addr vob: " + Utils.ToHex(ptr));
             }
 
+            if (debug && (entry == null || entryParent == null))
+            {
+                ConsoleEx.WriteLineGreen("[XFER] addNode: vob=" + Utils.ToHex(ptr)
+                    + " parent=" + Utils.ToHex(ptrParent)
+                    + " entry=" + (entry != null ? "ok" : "NULL")
+                    + " entryParent=" + (entryParent != null ? "ok(" + entryParent.name + ")" : "NULL"));
+            }
+
             if (entryParent != null && entry != null)
             {
                 ConsoleEx.WriteLineGreen("Обновляю родителя для воба: " + entry.name);
+
+                // detach from the old parent first: a stale childs reference makes
+                // RemoveChildNodesRecursive(old parent) delete the already moved node
+                // (convert of nested vobs: children move to the new vob before the
+                // old one is removed). Always remove before re-add, including the
+                // same-parent case: recursive parent updates would otherwise append
+                // duplicates of children already listed in the parent
+                if (entry.parentEntry != null)
+                {
+                    bool wasListed = entry.parentEntry.childs.Remove(entry);
+
+                    if (debug)
+                    {
+                        ConsoleEx.WriteLineGreen("[XFER] addNode: vob=" + Utils.ToHex(ptr)
+                            + " detach from old parent " + Utils.ToHex(entry.parent)
+                            + " (" + (wasListed ? "was listed" : "NOT listed") + ")");
+                    }
+                }
+
                 entry.parent = ptrParent;
                 entry.parentEntry = entryParent;
                 entryParent.childs.Add(entry);
@@ -762,6 +791,14 @@ namespace SpacerUnion
                         entry.parentEntry.childs.Remove(entry);
                     }
                 }
+                else
+                {
+                    ConsoleEx.WriteLineGreen("UpdateParentRemoveNode: entry.node is null (already detached): " + Utils.ToHex(ptr));
+                }
+            }
+            else
+            {
+                ConsoleEx.WriteLineGreen("UpdateParentRemoveNode: no entry found for vob: " + Utils.ToHex(ptr));
             }
         }
 
@@ -924,9 +961,22 @@ namespace SpacerUnion
 
         public static void RemoveChildNodesRecursive(TreeEntry entry)
         {
-            for (int i = 0; i < entry.childs.Count; i++)
+            bool debug = false; // debug output to console
+
+            // iterate over a copy: the recursive call detaches itself from
+            // entry.childs (see below), which would shift the loop otherwise
+            var childsCopy = new List<TreeEntry>(entry.childs);
+
+            for (int i = 0; i < childsCopy.Count; i++)
             {
-                RemoveChildNodesRecursive(entry.childs[i]);
+                if (debug)
+                {
+                    ConsoleEx.WriteLineGreen("[RMR] cascade child: " + Utils.ToHex(childsCopy[i].zCVob)
+                        + " \"" + childsCopy[i].name + "\" from parent " + Utils.ToHex(entry.zCVob)
+                        + " node=" + (childsCopy[i].node != null ? "yes" : "NULL"));
+                }
+
+                RemoveChildNodesRecursive(childsCopy[i]);
             }
 
             if (entry.node != null)
@@ -945,6 +995,13 @@ namespace SpacerUnion
             else
             {
                 //ConsoleEx.WriteLineGreen("Remove node failure. Node is null");
+            }
+
+            // detach from the parent's childs list: a dead entry left there produces
+            // stale cascades on later removals (convert of nested vobs)
+            if (entry.parentEntry != null)
+            {
+                entry.parentEntry.childs.Remove(entry);
             }
 
             entry.childs.Clear();
@@ -1205,7 +1262,6 @@ namespace SpacerUnion
             if (entries.Count > 0)
             {
                 TreeEntry entry = entries[0];
-
                 Utils.AddInfoUserAction("[-]: " + Localizator.Get("WIN_INFO_SHOW_ACTION_VOB_REMOVED")
                     + ". " + entry.ToString(), Theme.IsDark ? Color.FromArgb(255, 255, 255, 0) : Color.DarkRed);
 
@@ -1234,6 +1290,10 @@ namespace SpacerUnion
                     Helper.EndUpdateFast(SpacerNET.objTreeWin.quickTree);
                     Helper.EndUpdateFast(SpacerNET.objTreeWin.globalTree);
                 }
+            }
+            else
+            {
+                ConsoleEx.WriteLineGreen("OnVobRemove: no entry found for vob: " + Utils.ToHex(vob));
             }
 
             // if we have this vob in search result, remove it from list / interface
@@ -1432,7 +1492,8 @@ namespace SpacerUnion
             }
             else
             {
-                Utils.Error("OnVobInsert: parent entry is null");
+                Utils.Error("OnVobInsert: parent entry is null. vob=" + Utils.ToHex(vob)
+                    + " parent=" + Utils.ToHex(parent) + " class=" + className);
             }
 
             Utils.AddInfoUserAction("[+]: " + Localizator.Get("WIN_INFO_SHOW_ACTION_VOB_INSERTED") 
