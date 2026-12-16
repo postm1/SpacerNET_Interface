@@ -1061,6 +1061,7 @@ namespace SpacerUnion
         // updated once in EndVobRemovalBatch. Mass removal was O(all vobs * per-vob tree refresh).
         static int vobRemovalBatchDepth = 0;
         static readonly HashSet<uint> pendingVobRemoves = new HashSet<uint>();
+        static bool debugSelect = false; // debug output to console
 
         public static void BeginVobRemovalBatch()
         {
@@ -1069,6 +1070,8 @@ namespace SpacerUnion
 
         public static void EndVobRemovalBatch()
         {
+            bool debug = false; // debug output to console
+
             if (vobRemovalBatchDepth > 0)
             {
                 vobRemovalBatchDepth--;
@@ -1076,8 +1079,11 @@ namespace SpacerUnion
 
             if (vobRemovalBatchDepth > 0 || pendingVobRemoves.Count == 0)
             {
+                if (debug) ConsoleEx.WriteLineGreen("[REMOVE] EndBatch: early return");
                 return;
             }
+
+            if (debug) ConsoleEx.WriteLineGreen("[REMOVE] EndBatch: start pending=" + pendingVobRemoves.Count);
 
             var globalTree = SpacerNET.objTreeWin.globalTree;
             var removedCount = 0;
@@ -1093,6 +1099,8 @@ namespace SpacerUnion
                         .Select(pair => pair.Value)
                         .ToList();
 
+                if (debug) ConsoleEx.WriteLineGreen("[REMOVE] EndBatch: doomed=" + doomed.Count);
+
                 foreach (var entry in doomed)
                 {
                     if (!entry.toDelete)
@@ -1101,6 +1109,8 @@ namespace SpacerUnion
                         removedCount++;
                     }
                 }
+
+                if (debug) ConsoleEx.WriteLineGreen("[REMOVE] EndBatch: tree nodes removed=" + removedCount);
 
                 // One dictionary pass for the whole batch (was one per removed vob).
                 globalEntries = globalEntries
@@ -1132,11 +1142,28 @@ namespace SpacerUnion
                 searchList.EndUpdate();
             }
 
+            if (debug) ConsoleEx.WriteLineGreen("[REMOVE] EndBatch: pre vobList/errorForm");
+
             SpacerNET.vobList.OnVobDeleteBatch(pendingVobRemoves);
             SpacerNET.errorForm.OnRemoveVobBatch(pendingVobRemoves);
+
+            // If the tree selection still points at a removed vob, deselect it: the final
+            // AfterSelect below must not call Extern_SelectVobSync on a freed address.
+            var selNode = globalTree.SelectedNode;
+            if (selNode != null && selNode.Tag != null
+                && pendingVobRemoves.Contains(Convert.ToUInt32(selNode.Tag.ToString())))
+            {
+                if (debug) ConsoleEx.WriteLineGreen("[REMOVE] EndBatch: selected node is a removed vob, deselecting");
+                globalTree.SelectedNode = null;
+            }
+
             pendingVobRemoves.Clear();
 
+            if (debug) ConsoleEx.WriteLineGreen("[REMOVE] EndBatch: pre CleanProps");
+
             ObjectsWindow.CleanProps();
+
+            if (debug) ConsoleEx.WriteLineGreen("[REMOVE] EndBatch: post CleanProps sel=" + (globalTree.SelectedNode != null));
 
             Utils.AddInfoUserAction("[-]: " + Localizator.Get("WIN_INFO_SHOW_ACTION_VOB_REMOVED")
                 + " x" + removedCount, Theme.IsDark ? Color.FromArgb(255, 255, 255, 0) : Color.DarkRed);
@@ -1567,6 +1594,15 @@ namespace SpacerUnion
         {
             if (SpacerNET.form.toolStripButtonMaterial.Checked)
             {
+                return;
+            }
+
+            // During a removal batch the engine already freed the removed vobs: selecting a
+            // neighboring (not yet removed) node would call Extern_SelectVobSync on a dangling
+            // address -> AV in Gothic2.exe. Skip native selection until the batch is done.
+            if (vobRemovalBatchDepth > 0 || pendingVobRemoves.Count > 0)
+            {
+                if (debugSelect) ConsoleEx.WriteLineGreen("[REMOVE] AfterSelect skipped: removal batch active");
                 return;
             }
 

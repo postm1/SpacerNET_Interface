@@ -71,17 +71,17 @@ namespace SpacerUnion
         }
 
 
-        // подавляет перелив дерева радиокнопками во время Reset() (перезагрузка локации)
+        // suppresses tree refill by radio buttons during Reset() (location reload)
         private bool dontUpdateConvertRadio = false;
 
         public void Reset()
         {
-            // сброс режима конвертации: радиокнопка -> "Старый" (иначе состояние "Новый"
-            // утекает в другие режимы поиска: отметки полей уходят в newProps, а поиск читает searchProps)
+            // reset conversion mode: radio -> "Old" (otherwise the "New" state
+            // leaks into other search modes: field marks go to newProps, while search reads searchProps)
             dontUpdateConvertRadio = true;
             radioButtonConvertOld.Checked = true;
-            // восстановить дерево свойств поискового класса (после режима "Новый" без
-            // целевого класса оно может быть пустым) — штатный путь заполнения + radio "Old"
+            // restore the search class property tree (after "New" mode without a
+            // target class it may be empty) - standard fill path + radio "Old"
             comboBoxSearchClass_SelectedIndexChanged(comboBoxSearchClass, null);
             dontUpdateConvertRadio = false;
 
@@ -2495,7 +2495,7 @@ namespace SpacerUnion
             string selectedClass = cb.Text.Replace(".", "").Trim();
             // ConsoleEx.WriteLineRed(selectedClass);
 
-            bool debug = false; // отладочный вывод в консоль
+            bool debug = false; // debug output to console
             if (debug) ConsoleEx.WriteLineGreen("[CONVERT] search class selected: '" + selectedClass + "'");
 
             Imports.Stack_PushString(selectedClass);
@@ -2630,8 +2630,8 @@ namespace SpacerUnion
                         if (index < newProps.Count) prop = newProps[index];
                     }
 
-                    // дерево может быть заполнено полями другого класса
-                    // (радиокнопка «Новый» + список searchProps) — тогда prop остаётся null
+                    // the tree may be filled with fields of another class
+                    // (radio "New" + searchProps list) - then prop stays null
                     if (prop == null)
                     {
                         return;
@@ -2949,7 +2949,7 @@ namespace SpacerUnion
 
             bool checkValueFound = false;
 
-            bool debug = false; // отладочный вывод в консоль
+            bool debug = false; // debug output to console
 
             if (comboBoxSearchType.SelectedItem == null)
             {
@@ -3256,7 +3256,7 @@ namespace SpacerUnion
         {
             string vobInfo = Imports.Stack_PeekString();
 
-            bool debug = false; // отладочный вывод в консоль
+            bool debug = false; // debug output to console
             bool dbg = debug && convertLogCount < 3;
             convertLogCount++;
 
@@ -3347,7 +3347,7 @@ namespace SpacerUnion
                     }
                 }
 
-            // итоговый дамп: исходные строки с применёнными оверрайдами
+            // final dump: original lines with applied overrides
             string[] raw = vobInfo.Replace("\t", "").Split('\n');
 
             for (int j = 0; j < raw.Length; j++)
@@ -3377,9 +3377,9 @@ namespace SpacerUnion
                 str.Append(raw[j] + "\n");
             }
 
-            // отмеченные поля "Новый", которых нет в дампе старой вобы: добавляем
-            // строкой в итоговый дамп — движок применит их по имени к структуре
-            // целевого класса (напр. focusName есть у oCMOB, но нет у zCVob)
+            // "New"-marked fields missing from the old vob dump: append them
+            // as lines to the final dump - the engine applies them by name to the
+            // target class structure (e.g. focusName exists in oCMOB but not in zCVob)
             int addedCount = 0;
 
             for (int i = 0; i < newProps.Count; i++)
@@ -3733,7 +3733,7 @@ namespace SpacerUnion
         {
             ComboBox cb = sender as ComboBox;
 
-            bool debug = false; // отладочный вывод в консоль
+            bool debug = false; // debug output to console
             if (debug) ConsoleEx.WriteLineGreen("[CONVERT] mode switch: index=" + cb.SelectedIndex
                 + " old=" + radioButtonConvertOld.Checked + " new=" + radioButtonConvertNew.Checked);
 
@@ -3744,9 +3744,9 @@ namespace SpacerUnion
             labelRenameVob.Visible = false;
             checkBoxAutoNumerate.Visible = false;
 
-            // в режиме поиска радиокнопка обязана быть на "Старый": после "Новый"
-            // из режима конвертации поиск/обработчики читают newProps -> поиск не работает.
-            // сброс радиокнопки + восстановление дерева поискового класса (clean=true путь)
+            // in search mode the radio must be on "Old": after "New" from conversion
+            // mode search/handlers read newProps -> search stops working.
+            // reset radio + restore search class tree (clean=true path)
             if (cb.SelectedIndex == 0)
             {
                 dontUpdateConvertRadio = true;
@@ -3794,7 +3794,7 @@ namespace SpacerUnion
 
                 if (selectedClass.Length == 0)
                 {
-                    // пустой класс: движок не вызываем (пустой класс сбрасывает состояние поиска)
+                    // empty class: do not call the engine (empty class resets search state)
                     FillClassFieldsConvert("");
                 }
                 else
@@ -3867,13 +3867,13 @@ namespace SpacerUnion
                 string selectedClass = comboBoxSearchClassReplace.Text.Replace(".", "").Trim();
                 // ConsoleEx.WriteLineRed(selectedClass);
 
-                bool debug = false; // отладочный вывод в консоль
+                bool debug = false; // debug output to console
                 if (debug) ConsoleEx.WriteLineGreen("[CONVERT] radio New: target='" + selectedClass + "'");
 
                 if (selectedClass.Length == 0)
                 {
-                    // пустой целевой класс: движок не вызываем (пустой класс сбрасывает
-                    // состояние поиска), только чистим newProps
+                    // empty target class: do not call the engine (empty class resets
+                    // search state), only clear newProps
                     FillClassFieldsConvert("");
                     return;
                 }
@@ -3902,7 +3902,7 @@ namespace SpacerUnion
 
                 string selectedClass = comboBoxSearchClass.Text.Replace(".", "").Trim();
 
-                bool debug = false; // отладочный вывод в консоль
+                bool debug = false; // debug output to console
                 if (debug) ConsoleEx.WriteLineGreen("[CONVERT] radio Old: source='" + selectedClass + "'");
 
                 if (selectedClass.Length == 0)
@@ -3931,7 +3931,7 @@ namespace SpacerUnion
 
             string selectedClass = cb.Text.Replace(".", "").Trim();
 
-            bool debug = false; // отладочный вывод в консоль
+            bool debug = false; // debug output to console
             if (debug) ConsoleEx.WriteLineGreen("[CONVERT] replace combo: target='" + selectedClass + "'");
 
             if (selectedClass.Length == 0)
