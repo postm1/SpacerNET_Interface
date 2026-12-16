@@ -205,6 +205,7 @@ namespace SpacerUnion.Windows
             list.Add(CheckOption("vobInsertHierarchy", "checkBoxVobInsertHierarchy", CAT_VOBS, group));
             list.Add(CheckOption("selectMoveWhenVobInsert", "checkBoxSelectMoveInsert", CAT_VOBS, group));
             list.Add(CheckOption("checkBoxShowVobTraceFloor", "checkBoxShowVobTraceFloor", CAT_VOBS, group));
+            list.Add(CheckOption("showPickMenu", "checkBoxPickMenu", CAT_VOBS, group));
 
             Setting turnMode = new Setting
             {

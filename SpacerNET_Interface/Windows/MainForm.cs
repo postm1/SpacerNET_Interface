@@ -1319,6 +1319,91 @@ namespace SpacerUnion
             
         }
 
+        // Overlap pick menu (engine: SpacerApp::TryShowPickMenu). Stack protocol (LIFO):
+        // count pushed last, rows last-to-first; one row = "addr|name|visual|dist m".
+        [DllExport]
+        public static void ShowPickMenu()
+        {
+            int count = Imports.Stack_PeekInt();
+
+            ConsoleEx.WriteLineGreen("[PICK] ShowPickMenu: count=" + count);
+
+            if (count <= 0)
+                return;
+
+            var rows = new string[count];
+
+            for (int i = 0; i < count; i++)
+                rows[i] = Imports.Stack_PeekString();
+
+            var menu = new ToolStripDropDown();
+
+            for (int i = 0; i < count; i++)
+            {
+                string[] parts = rows[i].Split('|');
+
+                if (parts.Length < 4)
+                    continue;
+
+                string name = parts[1];
+                string visual = parts[2];
+                string label = name.Length > 0 ? name + "  " + visual : visual;
+
+                if (label.Length == 0)
+                    label = "?";
+
+                var item = new ToolStripMenuItem(label + "   " + parts[3] + " m");
+                item.Tag = parts[0];
+                item.Click += PickMenuItem_Click;
+                item.MouseEnter += PickMenuItem_Hover;
+                menu.Items.Add(item);
+            }
+
+            if (menu.Items.Count == 0)
+            {
+                ConsoleEx.WriteLineGreen("[PICK] ShowPickMenu: no valid rows");
+                return;
+            }
+
+            // the engine blocks map picks while the menu is open; releasing
+            // that block (and the hover highlight) happens on close
+            menu.Closed += PickMenu_Closed;
+            menu.MouseLeave += PickMenu_HoverOff;
+
+            ConsoleEx.WriteLineGreen("[PICK] menu shown: " + menu.Items.Count);
+
+            menu.Show(Cursor.Position);
+        }
+
+        private static void PickMenuItem_Click(object sender, EventArgs e)
+        {
+            var item = sender as ToolStripMenuItem;
+
+            if (item != null && item.Tag != null)
+            {
+                ConsoleEx.WriteLineGreen("[PICK] menu selected: " + item.Tag);
+                Imports.Extern_SelectVobFromMenu(Convert.ToUInt32(item.Tag));
+            }
+        }
+
+        private static void PickMenuItem_Hover(object sender, EventArgs e)
+        {
+            var item = sender as ToolStripMenuItem;
+
+            if (item != null && item.Tag != null)
+                Imports.Extern_PickMenuHover(Convert.ToUInt32(item.Tag));
+        }
+
+        private static void PickMenu_HoverOff(object sender, EventArgs e)
+        {
+            Imports.Extern_PickMenuHover(0);
+        }
+
+        private static void PickMenu_Closed(object sender, EventArgs e)
+        {
+            Imports.Extern_PickMenuClosed();
+        }
+
         private void ToolStripMenuTimeMorning_Click(object sender, EventArgs e)
         {
             Imports.Extern_SetTime(7, 0);

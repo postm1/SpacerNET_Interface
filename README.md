@@ -67,11 +67,8 @@ The paired development forks are [Bezimienny111/SpacerNET_Interface](https://git
 and [Bezimienny111/SpacerNET_Union](https://github.com/Bezimienny111/SpacerNET_Union).
 Build and distribute both feature DLLs together.
 
-- [Complete user guide](docs/GROUP_SELECTION.md)
-- [Instrukcja po polsku](docs/GROUP_SELECTION.pl.md)
 - [Native API contracts](https://github.com/Bezimienny111/SpacerNET_Union/blob/feature/group-selection/docs/GROUP_SELECTION_API.md)
 - [Validation results and manual checks](https://github.com/Bezimienny111/SpacerNET_Union/blob/feature/group-selection/docs/VALIDATION.md)
-- [Prepared pull-request description](docs/PULL_REQUEST.md)
 - [Publikacja dwóch PR-ów krok po kroku](https://github.com/Bezimienny111/SpacerNET_Union/blob/feature/group-selection/docs/PUBLISHING.pl.md)
 
 ## Group selection and movement
