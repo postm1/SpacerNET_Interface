@@ -757,6 +757,8 @@ namespace SpacerUnion.Windows
                     Imports.Stack_PushString("");
                     Imports.Stack_PushString("zCVob");
                     Imports.Stack_PushInt(Convert.ToInt32(newEntry.IsStaticVob));
+                    Imports.Stack_PushInt(newEntry.AniMode);
+                    Imports.Stack_PushFloat(newEntry.AniModeStrength);
                     Imports.Extern_CreateNewVobVisual(Convert.ToInt32(newEntry.DynColl), Convert.ToInt32(newEntry.StatColl));
 
                 }
