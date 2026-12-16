@@ -959,6 +959,19 @@ namespace SpacerUnion
         }
 
 
+        // total nested entries that go with the subtree (for the batch removal log)
+        static int CountEmbeddedChilds(TreeEntry entry)
+        {
+            int count = 0;
+
+            for (int i = 0; i < entry.childs.Count; i++)
+            {
+                count += 1 + CountEmbeddedChilds(entry.childs[i]);
+            }
+
+            return count;
+        }
+
         public static void RemoveChildNodesRecursive(TreeEntry entry)
         {
             bool debug = false; // debug output to console
@@ -1144,6 +1157,7 @@ namespace SpacerUnion
 
             var globalTree = SpacerNET.objTreeWin.globalTree;
             var removedCount = 0;
+            var embeddedCount = 0;
 
             Helper.BeginUpdateFast(globalTree);
             Helper.BeginUpdateFast(SpacerNET.objTreeWin.quickTree);
@@ -1162,6 +1176,10 @@ namespace SpacerUnion
                 {
                     if (!entry.toDelete)
                     {
+                        // count nested children before removal (they go with the subtree);
+                        // nested doomed entries are already toDelete by then - no double count
+                        embeddedCount += CountEmbeddedChilds(entry);
+
                         RemoveChildNodesRecursive(entry);
                         removedCount++;
                     }
@@ -1224,7 +1242,8 @@ namespace SpacerUnion
 
             Utils.AddInfoUserAction("[-]: " + Localizator.Get("WIN_INFO_SHOW_ACTION_VOB_REMOVED")
                 + " x" + removedCount, Theme.IsDark ? Color.FromArgb(255, 255, 255, 0) : Color.DarkRed);
-            ConsoleEx.WriteLineGreen("OnVobRemove batch: removed " + removedCount + ", all vobs count: " + globalEntries.Count);
+            ConsoleEx.WriteLineGreen("OnVobRemove batch: removed " + removedCount
+                + " (embedded " + embeddedCount + "), all vobs count: " + globalEntries.Count);
 
             if (globalTree.SelectedNode != null)
             {
