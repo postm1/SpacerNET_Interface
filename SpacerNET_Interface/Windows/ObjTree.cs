@@ -685,6 +685,8 @@ namespace SpacerUnion
             TreeEntry entry = null;
 
             bool debug = false; // debug output to console
+            bool timing = false; // timing output to console (diagnosing slow conversion)
+            var sw = System.Diagnostics.Stopwatch.StartNew();
 
             try
             {
@@ -702,6 +704,8 @@ namespace SpacerUnion
             {
                 Utils.Error("updateParentAddNode fail. No parent found. Addr vob: " + Utils.ToHex(ptr));
             }
+
+            long tScan = sw.ElapsedMilliseconds;
 
             if (debug && (entry == null || entryParent == null))
             {
@@ -752,6 +756,11 @@ namespace SpacerUnion
             //CalcNodesCount(SpacerNET.objTreeWin.globalTree.Nodes);
            // ConsoleEx.WriteLineGreen("C#: Всего узлов TreeView: " + countNodeView);
 
+            if (timing)
+                ConsoleEx.WriteLineGreen("[XFER] addNode: vob=" + Utils.ToHex(ptr)
+                    + " scanMs=" + tScan
+                    + " nodeMs=" + (sw.ElapsedMilliseconds - tScan)
+                    + " totalMs=" + sw.ElapsedMilliseconds);
 
         }
         [DllExport]
@@ -1265,6 +1274,9 @@ namespace SpacerUnion
                 return;
             }
 
+            bool timing = false; // timing output to console (diagnosing slow conversion)
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+
             TreeNodeCollection nodes = SpacerNET.objTreeWin.globalTree.Nodes;
 
            // ConsoleEx.WriteLineGreen("OnVobRemove: " + Utils.ToHex(vob));
@@ -1274,6 +1286,8 @@ namespace SpacerUnion
                     .Where(pair => pair.Value.zCVob == vob)
                     .Select(pair => pair.Value)
                     .ToList();
+
+            long tScan = sw.ElapsedMilliseconds;
 
 
             //Console.WriteLine("Found entries with Vob value: " + entries.Count);
@@ -1315,6 +1329,8 @@ namespace SpacerUnion
                 ConsoleEx.WriteLineGreen("OnVobRemove: no entry found for vob: " + Utils.ToHex(vob));
             }
 
+            long tTree = sw.ElapsedMilliseconds;
+
             // if we have this vob in search result, remove it from list / interface
             if (ObjectsWin.searchResultVobsAddr.Contains(vob))
             {
@@ -1332,6 +1348,15 @@ namespace SpacerUnion
             SpacerNET.errorForm.OnRemoveVob(vob);
             SpacerNET.vobList.OnVobDelete(vob);
             ObjectsWindow.CleanProps();
+
+            long tMisc = sw.ElapsedMilliseconds;
+
+            if (timing)
+                ConsoleEx.WriteLineGreen("[REMOVE] OnVobRemove: vob=" + Utils.ToHex(vob)
+                    + " scanMs=" + tScan
+                    + " treeMs=" + (tTree - tScan)
+                    + " miscMs=" + (tMisc - tTree)
+                    + " totalMs=" + tMisc);
 
             ConsoleEx.WriteLineGreen("OnVobRemove: All vobs count: " + globalEntries.Count);
             countNodeView = 0;
