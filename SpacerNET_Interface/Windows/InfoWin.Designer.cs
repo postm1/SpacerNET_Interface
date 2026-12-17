@@ -34,6 +34,7 @@
             this.tabControlInfo = new System.Windows.Forms.TabControl();
             this.tabPage1 = new System.Windows.Forms.TabPage();
             this.checkBoxInfoShowActions = new System.Windows.Forms.CheckBox();
+            this.checkBoxIgnoreMsgInConvert = new System.Windows.Forms.CheckBox();
             this.tabPage2 = new System.Windows.Forms.TabPage();
             this.panelSeparate = new System.Windows.Forms.Panel();
             this.richTextBoxSpy = new System.Windows.Forms.RichTextBox();
@@ -103,6 +104,7 @@
             this.tabPage1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.tabPage1.Controls.Add(this.richTextBoxInfo);
             this.tabPage1.Controls.Add(this.panelHoris);
+            this.tabPage1.Controls.Add(this.checkBoxIgnoreMsgInConvert);
             this.tabPage1.Controls.Add(this.checkBoxInfoShowActions);
             this.tabPage1.Location = new System.Drawing.Point(4, 22);
             this.tabPage1.Name = "tabPage1";
@@ -125,6 +127,20 @@
             this.checkBoxInfoShowActions.Text = "Show user actions";
             this.checkBoxInfoShowActions.UseVisualStyleBackColor = true;
             this.checkBoxInfoShowActions.CheckedChanged += new System.EventHandler(this.checkBoxInfoShowActions_CheckedChanged);
+            // 
+            // checkBoxIgnoreMsgInConvert
+            // 
+            this.checkBoxIgnoreMsgInConvert.AutoSize = true;
+            this.checkBoxIgnoreMsgInConvert.Checked = true;
+            this.checkBoxIgnoreMsgInConvert.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.checkBoxIgnoreMsgInConvert.Dock = System.Windows.Forms.DockStyle.Top;
+            this.checkBoxIgnoreMsgInConvert.Location = new System.Drawing.Point(3, 20);
+            this.checkBoxIgnoreMsgInConvert.Name = "checkBoxIgnoreMsgInConvert";
+            this.checkBoxIgnoreMsgInConvert.Size = new System.Drawing.Size(330, 17);
+            this.checkBoxIgnoreMsgInConvert.TabIndex = 2;
+            this.checkBoxIgnoreMsgInConvert.Text = "Ignore messages during conversion";
+            this.checkBoxIgnoreMsgInConvert.UseVisualStyleBackColor = true;
+            this.checkBoxIgnoreMsgInConvert.CheckedChanged += new System.EventHandler(this.checkBoxIgnoreMsgInConvert_CheckedChanged);
             // 
             // tabPage2
             // 
@@ -265,6 +281,7 @@
         private System.Windows.Forms.Panel panelSeparate;
         private System.Windows.Forms.Button buttonInfoClear;
         public System.Windows.Forms.CheckBox checkBoxInfoShowActions;
+        public System.Windows.Forms.CheckBox checkBoxIgnoreMsgInConvert;
         private System.Windows.Forms.Panel panelHoris;
     }
 }

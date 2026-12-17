@@ -1140,6 +1140,9 @@ namespace SpacerUnion
         // updated once in EndVobRemovalBatch. Mass removal was O(all vobs * per-vob tree refresh).
         static int vobRemovalBatchDepth = 0;
         static readonly HashSet<uint> pendingVobRemoves = new HashSet<uint>();
+        // set by the engine (OnConvertMode) while the search-and-convert loop runs:
+        // AddInfoUserAction uses it to suppress per-vob log spam during conversion
+        public static bool convertInProgress = false;
         static bool debugSelect = false; // debug output to console
 
         public static void BeginVobRemovalBatch()

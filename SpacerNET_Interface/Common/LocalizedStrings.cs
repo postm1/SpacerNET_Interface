@@ -1069,6 +1069,7 @@ namespace SpacerUnion.Common
             AddNewWord("COMMON_CHANGES_WERE_MADE", new List<string> { "(Вы внесли изменения в текущий открытый ZEN)", "(You have made some changes in current ZEN)", "(Du hast einige Änderungen in der aktuellen ZEN vorgenommen)", "(Wprowadzono pewne zmiany w obecnym ZENie)", "(Provedl jsi změny v aktuálně otevřeném ZEN)" });
 
             AddNewWord("WIN_INFO_SHOW_ACTIONS", new List<string> { "Показывать действия пользователя", "Show user's actions", "Benutzeraktionen anzeigen", "Pokaż akcje użytkownika", "Zobrazit akce uživatele" });
+            AddNewWord("WIN_INFO_IGNORE_MSG_IN_CONVERT", new List<string> { "Игнорировать сообщения при конвертации вобов", "Ignore messages during conversion", "Nachrichten während der Konvertierung ignorieren", "Ignoruj wiadomości podczas konwersji", "Ignorovat zprávy při konverzi" });
             AddNewWord("WIN_INFO_SHOW_ACTION_VOB_INSERTED", new List<string> { "Воб вставлен", "Vob inserted", "Vob eingefügt", "Vob wstawiony", "Vob vložen" });
             AddNewWord("WIN_INFO_SHOW_ACTION_VOB_REMOVED", new List<string> { "Воб удален", "Vob removed", "Vob entfernt", "Vob usunięty", "Vob smazán" });
             AddNewWord("WIN_INFO_SHOW_ACTION_MATRIX_CHANGED", new List<string> { "Воб был перемещен или повернут", "Vob was moved or rotated", "Vob wurde verschoben oder gedreht", "Vob został przesunięty lub obrócony", "Vob byl přesunut nebo otočen" });

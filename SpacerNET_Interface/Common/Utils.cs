@@ -409,6 +409,13 @@ namespace SpacerUnion
         {
             if (SpacerNET.infoWin.checkBoxInfoShowActions.Checked)
             {
+                // suppress per-vob spam (parent change / insert / remove) while
+                // the conversion loop runs, if the option is ON (default)
+                if (ObjTree.convertInProgress && SpacerNET.infoWin.checkBoxIgnoreMsgInConvert.Checked)
+                {
+                    return;
+                }
+
                 SpacerNET.infoWin.AddText_External(info + "\n", color);
             }
         }

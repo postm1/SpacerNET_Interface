@@ -82,6 +82,9 @@ namespace SpacerUnion
 
             Imports.Stack_PushString("infoWinzShowActions");
             checkBoxInfoShowActions.Checked = Convert.ToBoolean(Imports.Extern_GetSetting());
+
+            Imports.Stack_PushString("infoWinIgnoreMsgInConvert");
+            checkBoxIgnoreMsgInConvert.Checked = Convert.ToBoolean(Imports.Extern_GetSetting());
         }
 
         public void AddText_External(string str, Color color)
@@ -138,6 +141,7 @@ namespace SpacerUnion
             tabControlInfo.TabPages[0].Text = Localizator.Get("MSG_COMMON_COMMON");
 
             checkBoxInfoShowActions.Text = Localizator.Get("WIN_INFO_SHOW_ACTIONS");
+            checkBoxIgnoreMsgInConvert.Text = Localizator.Get("WIN_INFO_IGNORE_MSG_IN_CONVERT");
         }
         
         public void AddText(string str)
@@ -206,6 +210,12 @@ namespace SpacerUnion
         {
             Imports.Stack_PushString("infoWinzShowActions");
             Imports.Extern_SetSetting(Convert.ToInt32(checkBoxInfoShowActions.Checked));
+        }
+
+        private void checkBoxIgnoreMsgInConvert_CheckedChanged(object sender, EventArgs e)
+        {
+            Imports.Stack_PushString("infoWinIgnoreMsgInConvert");
+            Imports.Extern_SetSetting(Convert.ToInt32(checkBoxIgnoreMsgInConvert.Checked));
         }
     }
 

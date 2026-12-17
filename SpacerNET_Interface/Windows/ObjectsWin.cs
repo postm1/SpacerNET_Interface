@@ -3438,6 +3438,15 @@ namespace SpacerUnion
         }
 
         [DllExport]
+        public static void OnConvertMode()
+        {
+            // the engine flags the conversion loop (1 = start, 0 = end): while
+            // set, AddInfoUserAction suppresses per-vob log messages if the
+            // "Ignore messages during conversion" option is ON
+            ObjTree.convertInProgress = Imports.Stack_PeekInt() != 0;
+        }
+
+        [DllExport]
         public static bool ConvertVobs()
         {
             string vobInfo = Imports.Stack_PeekString();
