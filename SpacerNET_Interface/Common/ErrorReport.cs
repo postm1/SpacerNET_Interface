@@ -71,6 +71,7 @@ namespace SpacerUnion.Common
         ERROR_REPORT_PROBLEM_TYPE_WP_HAS_CHILDREN,
         ERROR_REPORT_PROBLEM_TYPE_SOUNDNAMEDAYTIME_WRONGTIME,
         ERROR_REPORT_PROBLEM_TYPE_SOUNDNAMEDAYTIME_NOTIME,
+        ERROR_REPORT_PROBLEM_TYPE_VOB_NESTING_DEPTH,
 
     }
 
@@ -175,6 +176,7 @@ namespace SpacerUnion.Common
                 case ErrorReportProblemType.ERROR_REPORT_PROBLEM_TYPE_WP_HAS_CHILDREN: result = Localizator.Get("ERROR_REPORT_PROBLEM_TYPE_WP_HAS_CHILDREN"); break;
                 case ErrorReportProblemType.ERROR_REPORT_PROBLEM_TYPE_SOUNDNAMEDAYTIME_WRONGTIME: result = Localizator.Get("ERROR_REPORT_PROBLEM_TYPE_SOUNDNAMEDAYTIME_WRONGTIME"); break;
                 case ErrorReportProblemType.ERROR_REPORT_PROBLEM_TYPE_SOUNDNAMEDAYTIME_NOTIME: result = Localizator.Get("ERROR_REPORT_PROBLEM_TYPE_SOUNDNAMEDAYTIME_NOTIME"); break;
+                case ErrorReportProblemType.ERROR_REPORT_PROBLEM_TYPE_VOB_NESTING_DEPTH: result = Localizator.Get("ERROR_REPORT_PROBLEM_TYPE_VOB_NESTING_DEPTH"); break;
 
                     //ERROR_REPORT_PROBLEM_TYPE_MESH_MAT_COLLISION NOT USED?   
             }
@@ -644,6 +646,14 @@ namespace SpacerUnion.Common
                     {
 
                         var stringFormat = Localizator.Get("ERROR_REPORT_PROBLEM_TYPE_SOUNDNAMEDAYTIME_NOTIME") + " {0}";
+
+                        result = String.Format(stringFormat, vobName);
+                    };
+                    break;
+                case ErrorReportProblemType.ERROR_REPORT_PROBLEM_TYPE_VOB_NESTING_DEPTH:
+                    {
+
+                        var stringFormat = Localizator.Get("ERROR_REPORT_PROBLEM_TYPE_VOB_NESTING_DEPTH") + " {0}";
 
                         result = String.Format(stringFormat, vobName);
                     };
