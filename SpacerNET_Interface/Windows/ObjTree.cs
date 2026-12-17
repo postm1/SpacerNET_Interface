@@ -1398,53 +1398,68 @@ namespace SpacerUnion
             entry.className = className;
             entry.isLevel = entry.className == "zCVobLevelCompo";
 
-            if (!globalEntries.ContainsKey(vob))
+            if (globalEntries.ContainsKey(vob))
             {
-                globalEntries.Add(vob, entry);
-            }
-            else
-            {
+                TreeEntry stale = globalEntries[vob];
 
-                string msg = "==============================\nОшибка! Пытаюсь добавить воб "
-                    + Utils.ToHex(vob)
-                    + ", но такой адрес-ключ уже есть в globalEntries!"
-                    + "\nNewVob: " + globalEntries[vob].name 
-                    + " addr: zCVob = "
-                    + Utils.ToHex(globalEntries[vob].zCVob)
-                    + ", Parent: " + Utils.ToHex(globalEntries[vob].parent)
-                    + ", ChildrenCount: " + globalEntries[vob].childs.Count
-                    + ", ToDelete: " + globalEntries[vob].toDelete;
-
-
-                msg += "\nglobalEntries Count: " + globalEntries.Count.ToString();
-
-
-                countNodeView = 0;
-                CalcNodesCount(SpacerNET.objTreeWin.globalTree.Nodes);
-
-
-                msg += "\nNodes Count: " + countNodeView.ToString();
-
-                if (globalEntries[vob].node != null)
+                // Address reuse during a removal batch (convert): the vob at this
+                // address was removed earlier in the same batch - its entry is
+                // still pending in globalEntries (OnVobRemove only queues it) -
+                // and the new vob (SearchDoConvert: CreateNewInstance, same class
+                // => same allocation size) got this address back from the heap.
+                // This is NOT a real collision: drop the stale entry (tree node +
+                // parent link) and insert the new vob in its place.
+                if (pendingVobRemoves.Contains(vob))
                 {
-                    msg += "\nnode.text: " + globalEntries[vob].node.Text;
-                    msg += ", node.Tag: " + Utils.ToHex(Convert.ToUInt32(globalEntries[vob].node.Tag.ToString()));
+                    RemoveChildNodesRecursive(stale);
+                    globalEntries.Remove(vob);
                 }
-
-                if (globalEntries[vob].parentEntry != null)
+                else
                 {
-                    msg += "\nparentEntryName: " + globalEntries[vob].parentEntry.name;
-                    msg += ", parentEntryClassName: " + globalEntries[vob].parentEntry.className;
-                    msg += ", parentEntryAddr: " + Utils.ToHex(globalEntries[vob].parentEntry.zCVob);
+
+                    string msg = "==============================\nОшибка! Пытаюсь добавить воб "
+                        + Utils.ToHex(vob)
+                        + ", но такой адрес-ключ уже есть в globalEntries!"
+                        + "\nNewVob: " + stale.name
+                        + " addr: zCVob = "
+                        + Utils.ToHex(stale.zCVob)
+                        + ", Parent: " + Utils.ToHex(stale.parent)
+                        + ", ChildrenCount: " + stale.childs.Count
+                        + ", ToDelete: " + stale.toDelete;
+
+
+                    msg += "\nglobalEntries Count: " + globalEntries.Count.ToString();
+
+
+                    countNodeView = 0;
+                    CalcNodesCount(SpacerNET.objTreeWin.globalTree.Nodes);
+
+
+                    msg += "\nNodes Count: " + countNodeView.ToString();
+
+                    if (stale.node != null)
+                    {
+                        msg += "\nnode.text: " + stale.node.Text;
+                        msg += ", node.Tag: " + Utils.ToHex(Convert.ToUInt32(stale.node.Tag.ToString()));
+                    }
+
+                    if (stale.parentEntry != null)
+                    {
+                        msg += "\nparentEntryName: " + stale.parentEntry.name;
+                        msg += ", parentEntryClassName: " + stale.parentEntry.className;
+                        msg += ", parentEntryAddr: " + Utils.ToHex(stale.parentEntry.zCVob);
+                    }
+
+                    msg += "\n==============================";
+
+                    Utils.Error(msg);
+
+                    MessageBox.Show(msg);
+                    return;
                 }
-
-                msg += "\n==============================";
-
-                Utils.Error(msg);
-
-                MessageBox.Show(msg);
-                return;
             }
+
+            globalEntries.Add(vob, entry);
 
 
 
