@@ -2479,10 +2479,82 @@ namespace SpacerUnion
         }
         //
 
+        // Classes forbidden for conversion: vobs of these classes (and their
+        // subclasses) can neither be a conversion source nor a conversion target.
+        static readonly HashSet<string> convertForbiddenClasses = new HashSet<string>
+        {
+            "zCZone",
+            "zCVobWaypoint",
+            "zCVobSpot",
+            "zCVobStartpoint",
+            "zCVobLight",
+            "zCCSCamera",
+            "zCCamTrj_KeyFrame",
+            "oCDummyVobGenerator",
+            "oCVisualFX",
+            "zCEarthquake",
+            "zCMusicControler",
+            "zCVobLensFlare",
+            "zCVobScreenFX",
+            "zCVobStair",
+            "zCTouchAnimate",
+            "zCTouchAnimateSound",
+            "zCTouchDamage",
+            "zCVobLevelCompo",
+        };
+
+        // True if the class (or any of its base classes) is forbidden for
+        // conversion. Strips hierarchy dots and postfixes like " [abstract class]".
+        public static bool IsConvertForbiddenClass(string className)
+        {
+            if (string.IsNullOrEmpty(className))
+            {
+                return false;
+            }
+
+            string name = className.Replace(".", "").Trim();
+
+            int bracketPos = name.IndexOf('[');
+            if (bracketPos >= 0) name = name.Substring(0, bracketPos).Trim();
+
+            int parenPos = name.IndexOf('(');
+            if (parenPos >= 0) name = name.Substring(0, parenPos).Trim();
+
+            // walk the hierarchy up: subclasses of a forbidden class are forbidden too
+            string cur = name;
+            int guard = 0;
+
+            while (cur.Length > 0 && guard < 100)
+            {
+                if (convertForbiddenClasses.Contains(cur))
+                {
+                    return true;
+                }
+
+                ZenGinClass parent;
+                if (!classesList.TryGetValue(cur, out parent) || parent.parentName == null)
+                {
+                    break;
+                }
+
+                cur = parent.parentName;
+                guard++;
+            }
+
+            return false;
+        }
+
         [DllExport]
         public static void AddSubClassConvert()
         {
             string value = Imports.Stack_PeekString();
+
+            // forbidden classes are not offered as conversion targets
+            if (IsConvertForbiddenClass(value))
+            {
+                return;
+            }
+
             SpacerNET.objectsWin.comboBoxSearchClassReplace.Items.Add(value);
         }
 
@@ -3090,6 +3162,16 @@ namespace SpacerUnion
                 if (targetClass.Length == 0)
                 {
                     MessageBox.Show(Localizator.Get("NO_CONVERT_TARGET_CLASS"));
+                    return;
+                }
+
+                // source class forbidden for conversion (zCZone, waypoints,
+                // lights, ...): the engine would skip all such vobs anyway
+                string sourceClass = comboBoxSearchClass.Text.Replace(".", "").Trim();
+
+                if (IsConvertForbiddenClass(sourceClass))
+                {
+                    MessageBox.Show(Localizator.Get("CONVERT_FORBIDDEN_SOURCE_CLASS"));
                     return;
                 }
 
