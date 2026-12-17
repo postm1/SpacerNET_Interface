@@ -74,6 +74,10 @@ namespace SpacerUnion
         // suppresses tree refill by radio buttons during Reset() (location reload)
         private bool dontUpdateConvertRadio = false;
 
+        // suppresses the replace combo handler side effects (radio switch to "New")
+        // while the default target class is auto-selected
+        private bool dontUpdateConvertTargetCombo = false;
+
         public void Reset()
         {
             // reset conversion mode: radio -> "Old" (otherwise the "New" state
@@ -2311,6 +2315,23 @@ namespace SpacerUnion
         }
 
 
+        // builds one CProperty from an archive line ("name: type = value")
+        private CProperty BuildConvertProp(string word, string groupName)
+        {
+            CProperty prop = new CProperty();
+            prop.Name = word.Substring(0, word.IndexOf('='));
+            prop.GroupName = groupName;
+
+            int pos = word.IndexOf('=');
+            int pos2 = word.IndexOf(':');
+
+            prop.SetType(word.Substring(pos + 1, pos2 - pos - 1));
+            pos = word.IndexOf(':');
+            prop.SetValue(word.Substring(pos + 1, word.Length - pos - 1));
+
+            return prop;
+        }
+
         public void FillClassFieldsConvert(string inputStr, bool clean = true)
         {
             if (clean)
@@ -2385,18 +2406,7 @@ namespace SpacerUnion
 
                 if (clean)
                 {
-                    CProperty prop = new CProperty();
-                    prop.Name = words[i].Substring(0, words[i].IndexOf('='));
-                    prop.GroupName = currentFolderNameConvert;
-
-                    int pos = words[i].IndexOf('=');
-                    int pos2 = words[i].IndexOf(':');
-
-                    prop.SetType(words[i].Substring(pos + 1, pos2 - pos - 1));
-
-                    pos = words[i].IndexOf(':');
-
-                    prop.SetValue(words[i].Substring(pos + 1, words[i].Length - pos - 1));
+                    CProperty prop = BuildConvertProp(words[i], currentFolderNameConvert);
 
                     if (currentFolderNameConvert != "")
                     {
@@ -2407,11 +2417,32 @@ namespace SpacerUnion
                 }
                 else
                 {
-                    CProperty prop = newProps.Where(x => x.Name == words[i].Substring(0, words[i].IndexOf('='))).ToArray()[0];
+                    CProperty[] matches = newProps
+                        .Where(x => x.Name == words[i].Substring(0, words[i].IndexOf('=')))
+                        .ToArray();
 
-                    if (prop != null && currentFolderNameConvert != "")
+                    if (matches.Length > 0)
                     {
-                        prop.node = foldersConvert[currentFolderNameConvert].node;
+                        CProperty prop = matches[0];
+
+                        if (currentFolderNameConvert != "")
+                        {
+                            prop.node = foldersConvert[currentFolderNameConvert].node;
+                        }
+                    }
+                    else
+                    {
+                        // no such prop in newProps (empty or stale list, e.g. the
+                        // default target was auto-selected without a clean fill):
+                        // build it like clean mode instead of crashing on [0]
+                        CProperty prop = BuildConvertProp(words[i], currentFolderNameConvert);
+
+                        if (currentFolderNameConvert != "")
+                        {
+                            prop.node = foldersConvert[currentFolderNameConvert].node;
+                        }
+
+                        newProps.Add(prop);
                     }
                 }
 
@@ -2587,6 +2618,32 @@ namespace SpacerUnion
             Imports.Stack_PushString(selectedClass);
             Imports.Extern_GetConvertSubClasses();
 
+            // default conversion target: zCVob pre-selected, so conversion works
+            // without manually opening the target combo
+            dontUpdateConvertTargetCombo = true;
+
+            int targetIndex = -1;
+
+            for (int i = 0; i < comboBoxSearchClassReplace.Items.Count; i++)
+            {
+                if (comboBoxSearchClassReplace.Items[i].ToString().Replace(".", "").Trim() == "zCVob")
+                {
+                    targetIndex = i;
+                    break;
+                }
+            }
+
+            if (targetIndex >= 0)
+            {
+                comboBoxSearchClassReplace.SelectedIndex = targetIndex;
+
+                // set the engine target class (cur_vob_convert) for the default
+                Imports.Stack_PushString("zCVob");
+                Imports.Extern_GetClassFields(true);
+                Imports.Stack_PeekString();
+            }
+
+            dontUpdateConvertTargetCombo = false;
 
             radioButtonConvertOld.Checked = true;
 
@@ -4009,6 +4066,8 @@ namespace SpacerUnion
         private void comboBoxSearchClassReplace_SelectedIndexChanged(object sender, EventArgs e)
         {
             ComboBox cb = sender as ComboBox;
+
+            if (dontUpdateConvertTargetCombo) return;
 
             if (!SpacerNET.isInit)
             {
