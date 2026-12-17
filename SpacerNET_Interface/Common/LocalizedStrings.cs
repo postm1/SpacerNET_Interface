@@ -453,6 +453,7 @@ namespace SpacerUnion.Common
             AddNewWord("CONVERT_FORBIDDEN_SOURCE_CLASS", new List<string> { "Этот класс нельзя конвертировать!", "This class cannot be converted!", "Diese Klasse kann nicht konvertiert werden!", "Tej klasy nie można konwertować!", "Tuto třídu nelze konvertovat!" });
             AddNewWord("CONVERT_SKIP_FORBIDDEN_VOBS", new List<string> { "Пропускаю воб, его нельзя конвертировать: ", "Skipping vob, it cannot be converted: ", "Vob wird übersprungen, er kann nicht konvertiert werden: ", "Pomijam vob, nie można go konwertować: ", "Přeskakuji vob, nelze jej konvertovat: " });
             AddNewWord("VOB_SEARCH_CONVERT", new List<string> { "Преобразовано вобов: ", "Vobs converted: ", " Vobs konvertiert: ", "Przekonwertowane voby: ", "Konvertované voby: " });
+            AddNewWord("CONVERT_VOBS_TO_PROCESS", new List<string> { "Кол-во вобов для обработки: ", "Vobs to process: ", "Vobs zum Verarbeiten: ", "Voby do przetworzenia: ", "Vobů k zpracování: " });
             AddNewWord("VOB_SEARCH_STOP", new List<string> { "Найдено вобов: ", "Vobs found: ", "Vobs gefunden: ", "Znalezione voby: ", "Nalezené voby: " });
             AddNewWord("VOB_SEARCH_TYPE1", new List<string> { "Конвертировать", "Convert", "Konvertieren", "Konwertuj", "Konvertovat" });
             AddNewWord("VOB_SEARCH_TYPE2", new List<string> { "Заменить на VobTree", "Replace with VobTree", "Mit Vobbaum tauschen", "Zamień na drzewko vobów", "Nahrazení pomocí VobTree" });

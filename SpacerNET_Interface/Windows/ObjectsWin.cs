@@ -84,6 +84,9 @@ namespace SpacerUnion
             // leaks into other search modes: field marks go to newProps, while search reads searchProps)
             dontUpdateConvertRadio = true;
             radioButtonConvertOld.Checked = true;
+            // the radio handler is suppressed here: drop the conversion target
+            // explicitly so "Old" stays a plain search after a location reload
+            Imports.Extern_ClearConvertTarget();
             // restore the search class property tree (after "New" mode without a
             // target class it may be empty) - standard fill path + radio "Old"
             comboBoxSearchClass_SelectedIndexChanged(comboBoxSearchClass, null);
@@ -2590,28 +2593,13 @@ namespace SpacerUnion
         }
 
 
-        private void comboBoxSearchClass_SelectedIndexChanged(object sender, EventArgs e)
+        // fills the target class combo from the source class and pre-selects zCVob
+        private void FillConvertTargetCombo()
         {
-            ComboBox cb = sender as ComboBox;
+            string selectedClass = comboBoxSearchClass.Text.Replace(".", "").Trim();
 
-            if (!SpacerNET.isInit)
-            {
+            if (selectedClass.Length == 0)
                 return;
-            }
-
-            string selectedClass = cb.Text.Replace(".", "").Trim();
-            // ConsoleEx.WriteLineRed(selectedClass);
-
-            bool debug = false; // debug output to console
-            if (debug) ConsoleEx.WriteLineGreen("[CONVERT] search class selected: '" + selectedClass + "'");
-
-            Imports.Stack_PushString(selectedClass);
-            Imports.Extern_GetClassFields(false);
-
-            string result = Imports.Stack_PeekString();
-
-
-            FillClassFields(result);
 
             comboBoxSearchClassReplace.Items.Clear();
 
@@ -2635,15 +2623,39 @@ namespace SpacerUnion
 
             if (targetIndex >= 0)
             {
+                // visual selection only: the engine target (cur_vob_convert) is set
+                // by the "New" radio / target combo handlers, so "Old" mode stays
+                // a plain search
                 comboBoxSearchClassReplace.SelectedIndex = targetIndex;
-
-                // set the engine target class (cur_vob_convert) for the default
-                Imports.Stack_PushString("zCVob");
-                Imports.Extern_GetClassFields(true);
-                Imports.Stack_PeekString();
             }
 
             dontUpdateConvertTargetCombo = false;
+        }
+
+        private void comboBoxSearchClass_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            ComboBox cb = sender as ComboBox;
+
+            if (!SpacerNET.isInit)
+            {
+                return;
+            }
+
+            string selectedClass = cb.Text.Replace(".", "").Trim();
+            // ConsoleEx.WriteLineRed(selectedClass);
+
+            bool debug = false; // debug output to console
+            if (debug) ConsoleEx.WriteLineGreen("[CONVERT] search class selected: '" + selectedClass + "'");
+
+            Imports.Stack_PushString(selectedClass);
+            Imports.Extern_GetClassFields(false);
+
+            string result = Imports.Stack_PeekString();
+
+
+            FillClassFields(result);
+
+            FillConvertTargetCombo();
 
             radioButtonConvertOld.Checked = true;
 
@@ -3203,7 +3215,9 @@ namespace SpacerUnion
                 return;
             }
 
-            if (comboBoxSearchType.SelectedIndex == 1)
+            // "Old" radio in convert mode = plain search: skip the conversion
+            // validations (target class / forbidden source) entirely
+            if (comboBoxSearchType.SelectedIndex == 1 && !radioButtonConvertOld.Checked)
             {
                 string targetClass = comboBoxSearchClassReplace.Text;
 
@@ -3236,7 +3250,13 @@ namespace SpacerUnion
                 if (debug) ConsoleEx.WriteLineGreen("[CONVERT] button9: target class='" + targetClass + "'");
             }
 
-            if (comboBoxSearchType.SelectedIndex != 0 && comboBoxSearchType.SelectedIndex != 5)
+            // "Old" radio in convert mode = full copy of the plain search:
+            // no confirmation, exactly like modes 0/5
+            bool plainSearchConfirm = comboBoxSearchType.SelectedIndex == 0
+                || comboBoxSearchType.SelectedIndex == 5
+                || (comboBoxSearchType.SelectedIndex == 1 && radioButtonConvertOld.Checked);
+
+            if (!plainSearchConfirm)
             {
                 DialogResult res = MessageBox.Show(Localizator.Get("askSure"), Localizator.Get("confirmation"), MessageBoxButtons.OKCancel, MessageBoxIcon.Information);
 
@@ -3295,8 +3315,14 @@ namespace SpacerUnion
 
             if (debug) ConsoleEx.WriteLineGreen("[CONVERT] button9: mode=" + comboBoxSearchType.SelectedIndex + " countSelected=" + countSelected);
 
-            int result = Imports.Extern_SearchVobs(checkBoxSearchDerived.Checked, 
-                checkBoxSearchHasChildren.Checked, comboBoxSearchType.SelectedIndex, Convert.ToInt32(fastSearchType));
+            // "Old" radio in convert mode = plain search: run the engine search
+            // path (type 0) so the result list is filled exactly like mode 0
+            // (the engine only pushes found vobs to the list for type Search)
+            int engineSearchType = (comboBoxSearchType.SelectedIndex == 1 && radioButtonConvertOld.Checked)
+                ? 0 : comboBoxSearchType.SelectedIndex;
+
+            int result = Imports.Extern_SearchVobs(checkBoxSearchDerived.Checked,
+                checkBoxSearchHasChildren.Checked, engineSearchType, Convert.ToInt32(fastSearchType));
 
             if (debug) ConsoleEx.WriteLineGreen("[CONVERT] button9: engine result=" + result);
 
@@ -3314,8 +3340,16 @@ namespace SpacerUnion
                 SpacerNET.form.AddText(Localizator.Get("VOB_SEARCH_STOP") + result.ToString() + " (" + timeSpend + ")");
             }
 
-            if (comboBoxSearchType.SelectedIndex == 1)
+            if (comboBoxSearchType.SelectedIndex == 1 && radioButtonConvertOld.Checked)
             {
+                // "Old" radio = plain search: report like mode 0 (found count)
+                labelSearchResult.Text = Localizator.Get("vobs_found_amount") + ": " + listBoxSearchResult.Items.Count;
+                SpacerNET.form.AddText(Localizator.Get("VOB_SEARCH_STOP") + listBoxSearchResult.Items.Count + " (" + timeSpend + ")");
+            }
+            else if (comboBoxSearchType.SelectedIndex == 1)
+            {
+                // the "vobs to process" count is printed by the engine before the
+                // conversion starts (OnConvertVobsCount callback)
                 labelSearchResult.Text = Localizator.Get("vobs_found_amount") + ": ";
                 SpacerNET.form.AddText(Localizator.Get("VOB_SEARCH_CONVERT") + result.ToString() + " (" + timeSpend + ")");
             }
@@ -3392,6 +3426,15 @@ namespace SpacerUnion
             SpacerNET.objectsWin.listBoxSearchResult.Items.AddRange(searchResultVobsNamesTemp.ToArray());
 
             searchResultVobsNamesTemp.Clear();
+        }
+
+        [DllExport]
+        public static void OnConvertVobsCount()
+        {
+            // the engine reports the found count right before the conversion
+            // starts: print it so the user sees the scale before the edits
+            int count = Imports.Stack_PeekInt();
+            SpacerNET.form.AddText(Localizator.Get("CONVERT_VOBS_TO_PROCESS") + count);
         }
 
         [DllExport]
@@ -3901,7 +3944,7 @@ namespace SpacerUnion
             switch (cb.SelectedIndex)
             {
                 case 0: buttonSearchVobsDo.Text = Localizator.Get("VOB_SEARCH_TYPE0"); break;
-                case 1: buttonSearchVobsDo.Text = Localizator.Get("VOB_SEARCH_TYPE1"); break;
+                case 1: UpdateConvertButtonCaption(); break;
                 case 2: buttonSearchVobsDo.Text = Localizator.Get("VOB_SEARCH_TYPE2"); break;
                 case 3: buttonSearchVobsDo.Text = Localizator.Get("VOB_SEARCH_TYPE3"); break;
                 case 4: buttonSearchVobsDo.Text = Localizator.Get("VOB_SEARCH_TYPE_DYNAMIC"); break;
@@ -3996,6 +4039,18 @@ namespace SpacerUnion
         }
 
 
+        // the search/convert button caption follows the convert radio:
+        // "Old" = plain search, "New" = conversion of the found vobs
+        private void UpdateConvertButtonCaption()
+        {
+            if (comboBoxSearchType.SelectedIndex == 1)
+            {
+                buttonSearchVobsDo.Text = radioButtonConvertNew.Checked
+                    ? Localizator.Get("VOB_SEARCH_TYPE1")
+                    : Localizator.Get("VOB_SEARCH_TYPE0");
+            }
+        }
+
         private void radioButtonConvertNew_CheckedChanged(object sender, EventArgs e)
         {
             if (dontUpdateConvertRadio) return;
@@ -4004,6 +4059,13 @@ namespace SpacerUnion
 
             if (rb.Checked)
             {
+                UpdateConvertButtonCaption();
+
+                // the combo may be empty (source class never changed since init):
+                // fill it so the target class is always available
+                if (comboBoxSearchClassReplace.Items.Count == 0)
+                    FillConvertTargetCombo();
+
                 treeViewSearchClass.Nodes.Clear();
 
 
@@ -4040,6 +4102,11 @@ namespace SpacerUnion
 
             if (rb.Checked)
             {
+                // "Old" = plain search: drop the conversion target set by "New"
+                Imports.Extern_ClearConvertTarget();
+
+                UpdateConvertButtonCaption();
+
                 treeViewSearchClass.Nodes.Clear();
 
 
